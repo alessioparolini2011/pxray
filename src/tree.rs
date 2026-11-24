@@ -11,11 +11,16 @@ pub fn check_dir(path: &Path)-> Result<(), String> {  // this function checks if
 }
 
 pub fn print_files(path: &Path)-> Result<(), String> {
-    check_dir(path).expect("Cannot get the tree, there's an error!");
-    for entry in path.read_dir().expect("There's an error with the directory") {
+    for entry in path.read_dir().expect("you're not pointing to a existing directory") {
         if let Ok(entry) = entry {
             if entry.path().is_file() {
-                println!("{}", entry.path().display());
+                println!("Here's a file: {}", entry.path().display());
+            }
+            else if entry.path().is_dir() {
+                println!("Here's a directory: {}", entry.path().display());
+            }
+            else {
+                return Err(String::from("Error: one of the resources in the directory isn't a file or a directory!"))
             }
         }
     }
