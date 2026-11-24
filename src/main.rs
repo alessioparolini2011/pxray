@@ -3,7 +3,8 @@ use std::path::Path;
 
 fn main()-> Result<(), String>{
     let path: &Path = Path::new("./src/");
-    let message = tree::check_dir(path)?;
-    println!("{message}");
+    tree::check_dir(path)?;
+    println!("Everything is ok!");
+    tree::print_files(path)?;
     Ok(())
 }
