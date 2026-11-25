@@ -1,28 +1,23 @@
-use std::path::Path; //using resources to manage paths
+use std::path::{Path, PathBuf}; //using resources to manage paths
 
-pub fn check_dir(path: &Path)-> Result<(), String> {  // this function checks if the path is a dir
-    if !path.exists() {
-        return Err(format!("path {} doesn't exist!", path.display()));
-    }
-    if !path.is_dir() {
-        return Err(format!("path {} doesn't point to a directory!", path.display()));
-    }
-    Ok(())
-}
-
-pub fn print_files(path: &Path)-> Result<(), String> {
-    for entry in path.read_dir().expect("you're not pointing to a existing directory") {
+pub fn read_dir(path: &Path)-> Result<(), String> {
+    let mut files: Vec<PathBuf> = Vec::new();
+    let mut dirs: Vec<PathBuf> = Vec::new();
+    for entry in path.read_dir().expect("The path must point to an existing directory!") {
         if let Ok(entry) = entry {
-            if entry.path().is_file() {
-                println!("Here's a file: {}", entry.path().display());
-            }
-            else if entry.path().is_dir() {
-                println!("Here's a directory: {}", entry.path().display());
-            }
-            else {
-                return Err(String::from("Error: one of the resources in the directory isn't a file or a directory!"))
-            }
+            let p = entry.path();
+            if p.is_file() { files.push(p) }
+            else if p.is_dir() { dirs.push(p) }
+            else { eprintln!("There's a resources that it's neither a file nor a directory") }
         }
+    }
+    println!("Here's the directories:");
+    for dir in dirs {
+        println!("{}", dir.display())
+    }
+    println!("Here's the files:");
+    for file in files {
+        println!("{}", file.display())
     }
     Ok(())
 }
