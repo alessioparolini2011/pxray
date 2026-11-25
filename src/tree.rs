@@ -21,3 +21,35 @@ pub fn read_dir(path: &Path)-> Result<(), String> {
     }
     Ok(())
 }
+
+pub fn print_tree(path: &Path)-> std::io::Result<()> {
+    let mut entries: Vec<Option<PathBuf>> = Vec::from([Some(path.to_path_buf())]);
+    let mut depth: usize = 0;
+    loop {
+        let element = match entries.pop() {
+            Some(entry) => entry,
+            None => break,
+        };
+        match element {
+            Some(path) => {
+                println!("{}{}", "    ".repeat(depth), path.file_name().unwrap_or_default().display());
+                if path.is_dir() {
+                    entries.push(None);
+                    depth += 1;
+                    if let Ok(subdir) = path.read_dir() {
+                        for e in subdir {
+                            entries.push(Some(e?.path()));
+                        }
+                    }
+                    continue;
+                }
+            },
+            None => {
+                depth -= 1;
+                continue;
+            },
+        };
+    }
+    Ok(())
+}
+
