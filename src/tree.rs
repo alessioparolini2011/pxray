@@ -1,50 +1,29 @@
 use std::path::{Path, PathBuf}; //using resources to manage paths
 
-pub fn read_dir(path: &Path)-> Result<(), String> {
-    let mut files: Vec<PathBuf> = Vec::new();
-    let mut dirs: Vec<PathBuf> = Vec::new();
-    for entry in path.read_dir().expect("The path must point to an existing directory!") {
-        if let Ok(entry) = entry {
-            let p = entry.path();
-            if p.is_file() { files.push(p) }
-            else if p.is_dir() { dirs.push(p) }
-            else { eprintln!("There's a resources that it's neither a file nor a directory") }
-        }
-    }
-    println!("Here's the directories:");
-    for dir in dirs {
-        println!("{}", dir.display())
-    }
-    println!("Here's the files:");
-    for file in files {
-        println!("{}", file.display())
-    }
-    Ok(())
-}
-
 pub fn print_tree(path: &Path)-> std::io::Result<()> {
-    let mut entries: Vec<Option<PathBuf>> = Vec::from([Some(path.to_path_buf())]);
+    let mut entries: Vec<Option<PathBuf>> = Vec::from([Some(path.to_path_buf())]);  // creates the Vector to store entries
     let mut depth: usize = 0;
+    let mut binary: bool = false;
     loop {
         let element = match entries.pop() {
             Some(entry) => entry,
-            None => break,
+            None => break,  // if the vector is empty, the directory is finished
         };
-        match element {
+        match element {  // if the element contains a path, it prints it
             Some(path) => {
-                println!("{}{}", "    ".repeat(depth), path.file_name().unwrap_or_default().display());
                 if path.is_dir() {
-                    entries.push(None);
-                    depth += 1;
+                    println!("{}{}──{}", " ".repeat(depth), if let Some(Some(_)) = entries.last() {"├"} else {"└"} , path.file_name().unwrap_or_default().display());
+                    entries.push(None);  // this means that there's a subdir
+                    depth += 1;  // so we increase the depth by 1
                     if let Ok(subdir) = path.read_dir() {
                         for e in subdir {
-                            entries.push(Some(e?.path()));
+                            entries.push(Some(e?.path()));  // and pushes the element of this subdir in the back - they will be printed with more depth
                         }
                     }
                     continue;
                 }
             },
-            None => {
+            None => {  // if it's a None, it means a subdir is ended so we have to go back by 1
                 depth -= 1;
                 continue;
             },
