@@ -1,5 +1,5 @@
 [package]
-name = "rbr"
+name = "pxray"
 version = "0.1.0"
 edition = "2024"
 description = "A lightweight CLI usher that guides you through your codebase structure and imports"
