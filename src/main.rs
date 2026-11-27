@@ -1,7 +1,10 @@
 mod tree;
+use std::process;
 use std::path::Path;
-fn main()-> Result<(), String>{
+fn main()-> () {
     let path: &Path = Path::new(".");
-    tree::print_tree(path).expect("There's an error!");
-    Ok(())
+    if let Err(err) = tree::print_tree(path) {
+        eprintln!("{}", err.to_string());
+        process::exit(1);
+    }
 }

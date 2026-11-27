@@ -1,6 +1,6 @@
 use std::path::{Path, PathBuf}; //using resources to manage paths
 
-pub fn print_tree(path: &Path)-> std::io::Result<()> {
+pub fn print_tree(path: &Path)-> Result<(), String> {
     let mut entries: Vec<Option<PathBuf>> = Vec::from([Some(path.to_path_buf())]);  // creates the Vector to store entries
     let mut pipes: Vec<bool> = Vec::new(); // this vec stores the levels (where to put | or not)
     loop {
@@ -11,15 +11,24 @@ pub fn print_tree(path: &Path)-> std::io::Result<()> {
         match element {  // if the element contains a path, it prints it
             Some(path) => {
                 let prefix: String = pipes.iter().map(|&has_pipe| if has_pipe {"│   "} else {"    "}).collect();  // build a prefix depending on which level it reached
-                let has_next: bool = matches!(entries.last(), Some(Some(_)));
-                let connector: &str = if has_next {"├─"} else {"└─"};
+                let has_next: bool = matches!(entries.last(), Some(Some(_)));  // checks if this entry is the last of his directory
+                let connector: &str = if has_next {"├─"} else {"└─"};  // and depending on that decide what char to use
                 println!("{}{}─ {}", prefix, connector, path.file_name().unwrap_or_default().display());
                 if path.is_dir() {
                     entries.push(None); // dir end placeholder
-                    pipes.push(has_next);
+                    pipes.push(has_next);  // this is necessary to print the line to connecting entries in previous levels
                     if let Ok(subdir) = path.read_dir() {
+                        let mut children: Vec<PathBuf> = Vec::new();
                         for e in subdir {
-                            entries.push(Some(e?.path()))
+                            match e {
+                                Ok(e) => children.push(e.path()),
+                                Err(err) => return Err(format!("Error during resources reading: {}", err)),
+                            };
+                        }
+                        children.sort_by_key(|path| path.to_string_lossy().to_lowercase());  // it orders the resources like an IDE would do
+                        children.reverse();  // this is necessary because the algorithm read the list starting from the end
+                        for e in children {
+                            entries.push(Some(e));  // adds the new entries
                         }
                     }
                 }
