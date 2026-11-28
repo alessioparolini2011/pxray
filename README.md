@@ -2,7 +2,7 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/pxray_black.svg">
     <source media="(prefers-color-scheme: light)" srcset="assets/pxray-white.svg">
-    <img alt="pxray logo" src="assets/pxray_black.svg" width="300">
+    <img alt="pxray logo" src="assets/pxray-white.svg" width="300">
   </picture>
 </p>
 
