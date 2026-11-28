@@ -1,9 +1,6 @@
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/pxray-white.svg">
-    <source media="(prefers-color-scheme: light)" srcset="assets/pxray-black.svg">
-    <img alt="pxray logo" src="assets/pxray-white.svg" width="300">
-  </picture>
+  <img src="assets/pxray-black.svg#gh-light-mode-only" alt="pxray logo" width="300">
+  <img src="assets/pxray-white.svg#gh-dark-mode-only" alt="pxray logo" width="300">
 </p>
 
 <p align="center">
