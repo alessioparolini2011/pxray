@@ -1,23 +1,54 @@
 <p align="center">
-  <img src="assets/pxray-black.svg#gh-light-mode-only" alt="pxray logo" width="300">
-  <img src="assets/pxray-white.svg#gh-dark-mode-only" alt="pxray logo" width="300">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/pxray-white.svg">
+  <img align="center" alt="pxray logo" src="assets/pxray-black.svg" width="300">
+</picture>
 </p>
 
 <p align="center">
   <img alt="Rust Edition 2024" src="https://shields.io/badge/Rust-2024-B7410E?style=for-the-badge&logo=rust&logoColor=white">
+  <img alt="Beta Status" src="https://shields.io/badge/Status-Pre--release-blue?style=for-the-badge">
 </p>
 
 <p align="center">
-  A lightning-fast CLI tool built in <strong>Rust</strong> to map Python codebases—transforming basic directory trees into rich insights with file metadata, import graphs, and structural hierarchies.
+  A lightning-fast CLI tool built in <strong>Rust</strong> to map Python projects, turning standard directory trees into deep architectural insights.
 </p>
 
-## The project
+> **The story behind the name:** **pxray** merges **X-Ray**—representing a tool that pierces beneath the surface to deeply inspect a codebase—with **P** for *project*. At the same time, the **P** at the front and the **y** at the end of X-ra**y** subtly spell **Py**, sealing its native Python DNA.
 
-**pyxray** isn’t just another directory tree generator; it’s the result of a developer scratching their own itch. Written entirely in **[Rust](https://www.rust-lang.org/)**, it's my first CLI tool.
+## The spark behind the project
 
-Every great tool starts with a problem, and for me, that problem was daily frustration. As someone who works primarily with Python (alongside foundational C++ practice at school), I constantly needed clean overviews of my projects. Yet, existing utilities like `ls` or [eza](https://github.com/eza-community/eza) felt either too noisy—cluttering my view with `.venv/` or `__pycache__`— and required long, clunky commands just to hide them. I wanted something quick and easy to set up, that didn't just show me file names, but an instant, deep map of the project: **file weights, last-modified timestamps, import maps, and internal class/function sub-structures**.
+Every useful tool usually starts with a personal annoyance. For me, it was the daily friction of navigating medium-to-large Python codebases.
 
-That clinical pain point sparked **pyxray**, turning into a dual-purpose milestone for my growth as an engineer:
+When working with Python, standard utilities like `ls` or general-purpose tree viewers like [eza](https://github.com/eza-community/eza) are incredible at what they do, but they weren't built with Python in mind. I kept running into the same issues: my view constantly cluttered by `.venv/` and `__pycache__`, and zero visibility into what actually matters inside the files—like import structures, `__all__` definitions, classes, or functions—without opening them one by one.
 
-1. **Learn new coding skills:** Stepping out of my comfort zone, I wanted to learn a compiled, memory-safe language that forces you to face real computer science constraints. Wrestling directly with Rust’s **ownership, borrowing, and pointers** completely changed how I think about memory and performance.
-2. **Building a Python-aware lens:** Instead of a generic tree, I engineered a tool built specifically for Python developers — one that filters out environment noise and surfaces the actual architecture, dependencies, and metrics of the codebase in a single command.
+I wanted something lightweight and instant that could cut through the noise and answer a simple question:
+*What does this codebase actually look under the hood?* That's why I started building **pxray**.
+
+## Why Rust?
+
+Good question. I chose **[Rust](https://www.rust-lang.org/)** not just because of its insane performance, but because I wanted a real engineering challenge. Stepping into systems programming forced me to rethink how memory, ownership, and safety work at a lower level.
+
+Wrestling with borrow checkers and performance constraints was tough, but it taught me how to build software that is both rock-solid and blazingly fast. For a tool meant to scan and parse directories in milliseconds, Rust was the only logical choice.
+
+## How *pxray* stands out
+
+**pxray** is built to sit right at the intersection of systems performance and Python-native design.
+
+Right out of the box, it functions as a rock-solid, high-performance directory tree generator. Written in
+Rust, it handles file system edge cases and potential errors cleanly without crashing. But what makes it
+unique is its specific focus on the Python ecosystem:
+
+* **Smart defaults over boilerplate:** No one wants to type long, tedious exclusion commands just to
+hide`.venv/` or the endless repetition of `__pycache__` folders. pxray is built to cut through that
+environment noise automatically.
+* **A clear path forward:** While it currently masters fast directory visualization, its ultimate goal is
+to evolve into a full project report generator—mapping dependencies, file metadata, and internal
+structures all in one place.
+
+## Current status
+
+**pxray** is currently in **Pre-release version**. It's actively evolving, and I'm building it feature by feature as I test it on my own daily projects.
+
+If you find it useful, or if you share a passion for developer tools and systems programming, feel free to
+leave a star or drop a suggestion. Feedback is always welcome!
