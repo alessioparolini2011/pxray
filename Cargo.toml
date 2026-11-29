@@ -1,8 +1,13 @@
 [package]
 name = "pxray"
-version = "0.2.0"
+version = "0.3.0"
 edition = "2024"
-description = "A lightweight CLI usher that guides you through your codebase structure and imports"
-
+description = "A lightweight CLI tool to scan your Python projects!"
+authors = ["Alessio Parolini"]
 
 [dependencies]
+clap = { version = "4.6.10", features = ["derive"] }
+
+[[bin]]
+name = "xray"
+path = "src/main.rs"
