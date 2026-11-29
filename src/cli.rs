@@ -1,0 +1,8 @@
+use clap::Parser;
+use std::path::PathBuf;
+#[derive(Parser)]
+#[command(name = "xray", version, about = "Scan your Python projects")]
+pub struct Cli {
+    #[arg(short = 't', long, num_args = 0..=1, default_missing_value = ".", value_name = "PATH")]
+    pub tree: Option<PathBuf>,
+}
