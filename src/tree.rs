@@ -13,7 +13,7 @@ pub fn print_tree(path: &Path)-> Result<(), String> {
                 let prefix: String = pipes.iter().map(|&has_pipe| if has_pipe {"│   "} else {"    "}).collect();  // build a prefix depending on which level it reached
                 let has_next: bool = matches!(entries.last(), Some(Some(_)));  // checks if this entry is the last of his directory
                 let connector: &str = if has_next {"├─"} else {"└─"};  // and depending on that decide what char to use
-                println!("{}{}─ {}", prefix, connector, path.file_name().unwrap_or_default().display());
+                println!("{}{}─ {}", prefix, connector, path.file_name().unwrap_or_default().to_string_lossy());
                 if path.is_dir() {
                     entries.push(None); // dir end placeholder
                     pipes.push(has_next);  // this is necessary to print the line to connecting entries in previous levels
