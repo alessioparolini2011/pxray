@@ -22,12 +22,9 @@
 Every useful tool usually starts with a personal annoyance. For me, it was the daily friction of
 navigating medium-to-large Python codebases.
 
-When working with Python, standard utilities like `ls` or general-purpose tree viewers like
-[eza](https://github.com/eza-community/eza) are incredible at what they do, but they weren't built with
-Python in mind. I kept running into the same issues: my view constantly cluttered by `.venv/` and `__pycache__`, and zero visibility into what actually matters inside the files—like import structures, `__all__` definitions, classes, or functions—without opening them one by one.
-
+When working with Python, a simple tree generator, however efficient it may be, **isn't enough**. I kept running into the same issues: my view constantly cluttered by `.venv/` or `__pycache__`, and no visibility on the real core engine--like imports, `__all__` definitions, classes, functions...
 I wanted something lightweight and instant that could cut through the noise and answer a simple question:
-*What does this codebase actually look under the hood?* That's why I started building **pxray**.
+*What does this codebase actually look under the hood?* That's why I started building **pxray: a tool capable of giving you an in-depth view of your project!**
 
 ## Why Rust?
 
@@ -37,24 +34,48 @@ and safety work at a lower level.
 
 Wrestling with borrow checkers and performance constraints was tough, but it taught me how to build software that is both rock-solid and blazingly fast. For a tool meant to scan and parse directories in milliseconds, Rust was the only logical choice.
 
-## How *pxray* stands out
-
-**pxray** is built to sit right at the intersection of systems performance and Python-native design.
-
-Right out of the box, it functions as a rock-solid, high-performance directory tree generator. Written in
-Rust, it handles file system edge cases and potential errors cleanly without crashing. But what makes it
-unique is its specific focus on the Python ecosystem:
-
-* **Smart defaults over boilerplate:** No one wants to type long, tedious exclusion commands just to
-hide`.venv/` or the endless repetition of `__pycache__` folders. pxray is built to cut through that
-environment noise automatically.
-* **A clear path forward:** While it currently masters fast directory visualization, its ultimate goal is
-to evolve into a full project report generator—mapping dependencies, file metadata, and internal
-structures all in one place.
-
 ## Current status
 
 **pxray** is currently in **Pre-release version**. It's actively evolving, and I'm building it feature by feature as I test it on my own daily projects.
 
 If you find it useful, or if you share a passion for developer tools and systems programming, feel free to
-leave a star or drop a suggestion. Feedback is always welcome!
+leave a star **★** or drop a suggestion. Feedback is always welcome!
+
+---
+
+## How to use it?
+
+**<span style="color: #e3c240;">To install and use pxray, you need [Rust +1.85](https://rust-lang.org/tools/install/) installed on your machine</span>**
+
+Then, run in your terminal:
+```shell
+cargo install pxray
+```
+You can check if everything it's ok with:
+```shell
+pxray --version
+```
+The base command to run the tool is:
+```shell
+xray  # without "p"! (I choose to act in this way to make it faster to type)
+```
+
+[Here](#features) you can find **pxray** features and how to use them!
+
+## Features
+
+### <span style="color: #249124;">tree</span>
+
+Generates an ASCII tree of the directory
+
+**Usage**
+
+```shell
+xray --tree [PATH]  # default "."
+# you can also use "-t"
+```
+
+
+
+
+
