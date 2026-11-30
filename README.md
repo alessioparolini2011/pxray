@@ -59,6 +59,16 @@ The base command to run the tool is:
 ```shell
 xray  # without "p"! (I choose to act in this way to make it faster to type)
 ```
+**You can also use the executable file, for now only works on Windows**
+
+Run this command in PowerShell to automatically download `pxray` and add it to your `PATH`:
+
+```powershell
+irm https://raw.githubusercontent.com/alessioparolini2011/pxray/main/install.ps1 | iex
+```
+
+>[!NOTE]
+>Windows SmartScreen: Because pxray is an unsigned open-source binary, Windows may display a "Windows protected your PC" popup on the first run. Click "More info" and then "Run anyway" to proceed.
 
 [Here](#features) you can find **pxray** features and how to use them!
 
