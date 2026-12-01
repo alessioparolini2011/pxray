@@ -1,8 +1,9 @@
+[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 $ErrorActionPreference = 'Stop'
 $installDir = "$HOME\.local\bin"
 if (!(Test-Path $installDir)) { New-Item -ItemType Directory -Force -Path $installDir | Out-Null }
 
-Write-Host "Downloading pxray..." -ForegroundColor Cyan
+Write-Host "Downloading xray..." -ForegroundColor Cyan
 $url = "https://github.com/alessioparolini2011/pxray/releases/latest/download/xray.exe"
 Invoke-WebRequest -Uri $url -OutFile "$installDir\xray.exe"
 
