@@ -11,8 +11,10 @@ homepage = "https://github.com/alessioparolini2011/pxray"
 readme = "README.md"
 keywords = ["cli", "python", "scanner", "developer-tools"]
 categories = ["command-line-utilities"]
+
 [dependencies]
 clap = { version = "4.6.10", features = ["derive"] }
+rustpython-parser = { version = "0.4" }
 
 [[bin]]
 name = "xray"
