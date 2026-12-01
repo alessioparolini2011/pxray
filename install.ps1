@@ -5,7 +5,7 @@ $installDir = "$HOME\.local\bin"
 if (!(Test-Path $installDir)) { New-Item -ItemType Directory -Force -Path $installDir | Out-Null }
 
 Write-Host "Downloading xray..." -ForegroundColor Cyan
-$url = "https://github.com/alessioparolini2011/pxray/releases/latest/download/xray.exe"
+$url = "https://github.com/alessioparolini2011/pxray/releases/download/v0.3.1/xray.exe"
 $dest = "$installDir\xray.exe"
 
 if (Get-Command curl.exe -ErrorAction SilentlyContinue) {
