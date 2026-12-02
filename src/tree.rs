@@ -1,5 +1,6 @@
 use std::path::{Path, PathBuf}; // using resources to manage paths
-use tree_sitter::Language;
+// use std::fs;
+use tree_sitter::{Language, Parser};
 use tree_sitter_python::LANGUAGE as LANG_PYTHON;
 use tree_sitter_rust::LANGUAGE as LANG_RUST;
 use tree_sitter_java::LANGUAGE as LANG_JAVA;
@@ -20,6 +21,7 @@ pub fn print_tree(path: &Path)-> Result<(), String> {
                 let has_next: bool = matches!(entries.last(), Some(Some(_)));  // checks if this entry is the last of his directory
                 let connector: &str = if has_next {"├─"} else {"└─"};  // and depending on that decide what char to use
                 println!("{}{}─ {}", prefix, connector, path.file_name().unwrap_or_default().to_string_lossy());
+                println!("{}    {}", prefix, get_ast_structures(&path).unwrap_or_default());
                 if path.is_dir() {
                     entries.push(None); // dir end placeholder
                     pipes.push(has_next);  // this is necessary to print the line to connecting entries in previous levels
@@ -56,32 +58,72 @@ enum SupportedLang {
 }
 
 impl SupportedLang {
-    pub fn get_language(&self) -> Language {  // this function sets the correct parser for the language
+    fn set_parser(&self) -> Language {  // this function sets the correct parser for the language
         match self {
             SupportedLang::Python => LANG_PYTHON.into(),
             SupportedLang::Rust => LANG_RUST.into(),
             SupportedLang::Java => LANG_JAVA.into(),
         }
     }
-    pub fn get_query_source(&self) -> &'static str {  // this function match the correct pattern for every query
+/*    fn get_query_source(&self) -> &'static str {  // this function match the correct pattern for every query
         match self {
             SupportedLang::Python => "
-                (function_definition name: (identifier) @func.name)
-                (class_definition name: (identifier) @class.name)
+                (source_file (function_definition name: (identifier) @func.name))
+                (source_file (class_definition name: (identifier) @class.name))
+                (class_definition
+                  name: (identifier) @class.name
+                  body: (block
+                    (function_definition name: (identifier) @method.name)
+                  )
+                )
             ",
             SupportedLang::Rust => "
-                (function_item name: (identifier) @func.name)
-                (struct_item name: (identifier) @class.name)
+                (source_file (function_item name: (identifier) @func.name))
+                (source_file (struct_item name: (identifier) @class.name))
+                (impl_item
+                  type: (type_identifier) @class.name
+                  body: (declaration_list
+                    (function_item name: (identifier) @method.name)
+                  )
+                )
             ",
             SupportedLang::Java => "
-                (method_declaration name: (identifier) @func.name)
-                (class_declaration name: (identifier) @class.name)
+                (source_file (function_item name: (identifier) @func.name))
+                (source_file (struct_item name: (identifier) @class.name))
+                (impl_item
+                  type: (type_identifier) @class.name
+                  body: (declaration_list
+                    (function_item name: (identifier) @method.name)
+                  )
+                )
             ",
         }
+    } */
+}
+
+fn get_lang(path: &Path)-> Option<SupportedLang> {
+    let extension = path.extension().and_then(|ext| ext.to_str()).unwrap_or_default();
+    match extension {  // match the extension with the related language
+        "py" | "pyw" | "pyi" => Some(SupportedLang::Python),
+        "rs" => Some(SupportedLang::Rust),
+        "java" => Some(SupportedLang::Java),
+        _ => None
     }
 }
 
-fn print_ast(path: &Path)-> Result<(), String> {
-    let extension = path.extension().and_then(|ext| ext.to_str()).unwrap_or_default();
-    Ok(())
+fn get_ast_structures(path: &Path)-> Option<String> {
+    let lang = match get_lang(path) {
+        Some(l) => l,
+        None => return None,
+    };
+//    let source_code =  match fs::read_to_string(path) {
+//        Ok(s) => s,
+//        Err(_) => return Some("Error during file reading".to_string())
+//    };
+    let mut parser = Parser::new();
+    let language = lang.set_parser();
+    match parser.set_language(&language) {
+        Ok(_) => Some("Language set correctly!".to_string()),
+        Err(_) => Some("Error during language setting for this file!".to_string()),
+    }
 }
