@@ -1,3 +1,4 @@
+#[path= "tree/tree.rs"]
 mod tree;
 mod cli;
 
