@@ -1,6 +1,4 @@
 use std::path::{Path, PathBuf}; // using resources to manage paths
-use std::fs::read_to_string; // to read the Python file content
-use rustpython_parser::{Parse, ast}; // this helps with the Python files structure reading
 
 pub fn print_tree(path: &Path)-> Result<(), String> {
     // this function scans the directory and prints the tree of the entries
@@ -47,15 +45,6 @@ pub fn print_tree(path: &Path)-> Result<(), String> {
 }
 
 fn print_ast(path: &Path)-> Result<(), String> {
-    if let Some("py" | "pyw" | "pyi") = path.extension().unwrap_or_default().to_str() {
-        let code = match read_to_string(path) {
-            Ok(c) => c,
-            Err(_) => return Err(format!("Error during the reading of the file {}", path.display()))
-        };
-        match ast::Suite::parse(&code, path.file_name().unwrap_or_default().to_str().unwrap()) {
-            Ok(suite) => println!("Statement in this file: {}", suite.len()),
-            Err(err) => println!("This file contains a syntax error: {}", err),
-        }
-    }
-    return Ok(())
+    let extension = path.extension().and_then(|ext| ext.to_str()).unwrap_or_default();
+    Ok(())
 }
