@@ -1,4 +1,9 @@
 use std::path::{Path, PathBuf}; // using resources to manage paths
+use tree_sitter::Language;
+use tree_sitter_python::LANGUAGE as LANG_PYTHON;
+use tree_sitter_rust::LANGUAGE as LANG_RUST;
+use tree_sitter_java::LANGUAGE as LANG_JAVA;
+
 
 pub fn print_tree(path: &Path)-> Result<(), String> {
     // this function scans the directory and prints the tree of the entries
@@ -42,6 +47,38 @@ pub fn print_tree(path: &Path)-> Result<(), String> {
         };
     }
     Ok(())
+}
+
+enum SupportedLang {
+    Python,
+    Rust,
+    Java,
+}
+
+impl SupportedLang {
+    pub fn get_language(&self) -> Language {  // this function sets the correct parser for the language
+        match self {
+            SupportedLang::Python => LANG_PYTHON.into(),
+            SupportedLang::Rust => LANG_RUST.into(),
+            SupportedLang::Java => LANG_JAVA.into(),
+        }
+    }
+    pub fn get_query_source(&self) -> &'static str {  // this function match the correct pattern for every query
+        match self {
+            SupportedLang::Python => "
+                (function_definition name: (identifier) @func.name)
+                (class_definition name: (identifier) @class.name)
+            ",
+            SupportedLang::Rust => "
+                (function_item name: (identifier) @func.name)
+                (struct_item name: (identifier) @class.name)
+            ",
+            SupportedLang::Java => "
+                (method_declaration name: (identifier) @func.name)
+                (class_declaration name: (identifier) @class.name)
+            ",
+        }
+    }
 }
 
 fn print_ast(path: &Path)-> Result<(), String> {
