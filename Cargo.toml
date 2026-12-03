@@ -2,7 +2,7 @@
 name = "pxray"
 version = "0.3.1"
 edition = "2024"
-rust-version = "1.85"
+rust-version = "1.90"
 description = "A lightweight CLI tool to scan your Python projects!"
 authors = ["Alessio Parolini"]
 license = "Apache-2.0"
