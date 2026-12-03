@@ -1,6 +1,6 @@
 use std::path::{Path, PathBuf}; // using resources to manage paths
-// use std::fs;
-use tree_sitter::{Language, Parser};
+use std::fs;
+use tree_sitter::{Language, Parser, Query, QueryCursor, StreamingIterator};
 use tree_sitter_python::LANGUAGE as LANG_PYTHON;
 use tree_sitter_rust::LANGUAGE as LANG_RUST;
 use tree_sitter_java::LANGUAGE as LANG_JAVA;
@@ -21,7 +21,7 @@ pub fn print_tree(path: &Path)-> Result<(), String> {
                 let has_next: bool = matches!(entries.last(), Some(Some(_)));  // checks if this entry is the last of his directory
                 let connector: &str = if has_next {"├─"} else {"└─"};  // and depending on that decide what char to use
                 println!("{}{}─ {}", prefix, connector, path.file_name().unwrap_or_default().to_string_lossy());
-                println!("{}    {}", prefix, get_ast_structures(&path).unwrap_or_default());
+                println!("{}{}─ {}", prefix, connector, get_ast_structures(&path).unwrap_or_default());
                 if path.is_dir() {
                     entries.push(None); // dir end placeholder
                     pipes.push(has_next);  // this is necessary to print the line to connecting entries in previous levels
@@ -65,40 +65,19 @@ impl SupportedLang {
             SupportedLang::Java => LANG_JAVA.into(),
         }
     }
-/*    fn get_query_source(&self) -> &'static str {  // this function match the correct pattern for every query
+    fn get_query_source(&self) -> &'static str {  // this function match the correct pattern for every query
         match self {
             SupportedLang::Python => "
                 (source_file (function_definition name: (identifier) @func.name))
-                (source_file (class_definition name: (identifier) @class.name))
-                (class_definition
-                  name: (identifier) @class.name
-                  body: (block
-                    (function_definition name: (identifier) @method.name)
-                  )
-                )
-            ",
+                ",
             SupportedLang::Rust => "
                 (source_file (function_item name: (identifier) @func.name))
-                (source_file (struct_item name: (identifier) @class.name))
-                (impl_item
-                  type: (type_identifier) @class.name
-                  body: (declaration_list
-                    (function_item name: (identifier) @method.name)
-                  )
-                )
-            ",
+                ",
             SupportedLang::Java => "
                 (source_file (function_item name: (identifier) @func.name))
-                (source_file (struct_item name: (identifier) @class.name))
-                (impl_item
-                  type: (type_identifier) @class.name
-                  body: (declaration_list
-                    (function_item name: (identifier) @method.name)
-                  )
-                )
-            ",
+                ",
         }
-    } */
+    }
 }
 
 fn get_lang(path: &Path)-> Option<SupportedLang> {
@@ -116,14 +95,27 @@ fn get_ast_structures(path: &Path)-> Option<String> {
         Some(l) => l,
         None => return None,
     };
-//    let source_code =  match fs::read_to_string(path) {
-//        Ok(s) => s,
-//        Err(_) => return Some("Error during file reading".to_string())
-//    };
+    let source_code =  match fs::read_to_string(path) {
+        Ok(s) => s,
+        Err(_) => return Some("Error during file reading".to_string())
+    };
     let mut parser = Parser::new();
     let language = lang.set_parser();
-    match parser.set_language(&language) {
-        Ok(_) => Some("Language set correctly!".to_string()),
-        Err(_) => Some("Error during language setting for this file!".to_string()),
+    if let Ok(_) = parser.set_language(&language) {
+        if let Some(tree) = parser.parse(&source_code, None) {
+            let query_str = lang.get_query_source();
+            if let Ok(query) = Query::new(&language, query_str) {
+                let mut cursor = QueryCursor::new();
+                let mut matches = cursor.matches(&query, tree.root_node(), source_code.as_bytes());
+                while let Some(m) = matches.next() {
+                    for capture in m.captures() {
+                        let node_text = &source_code[capture.node.byte_range()];
+                        return Some(format!("Found function: {}", node_text));
+                    }
+                }
+            }
+
+        }
     }
+    Some("Error during code analyzing".to_string())
 }
