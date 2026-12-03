@@ -1,5 +1,6 @@
 mod tree;
 mod cli;
+mod cst;
 
 use std::process;
 use clap::Parser;
