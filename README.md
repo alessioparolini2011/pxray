@@ -24,8 +24,8 @@ navigating medium-to-large Python codebases.
 
 When working on code projects, a simple tree generator, however efficient it may be, **isn't enough**. I kept running into the same issues: my view constantly cluttered by `.venv/` or `__pycache__`, and no visibility on the real core engine--like imports, definitions, classes, functions...
 I wanted something lightweight and instant that could cut through the noise and answer a simple question:
-*What does this codebase actually look under the hood?* That's why I started building **pxray: a tool capable of giving you an in-depth view of your project!**
-
+*What does this codebase actually look under the hood?* That's why I started building **pxray: a tool capable of giving you an in-depth view of your project!** 
+ 
 ## Why Rust?
 
 Good question. I chose **[Rust](https://www.rust-lang.org/)** not just because of its insane performance, but because I wanted
