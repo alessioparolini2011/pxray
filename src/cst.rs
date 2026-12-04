@@ -21,15 +21,9 @@ impl SupportedLang {
     }
     fn get_query_source(&self) -> &'static str {  // this function match the correct pattern for every query
         match self {
-            SupportedLang::Python => "
-                (source_file (function_definition name: (identifier) @func.name))
-                ",
-            SupportedLang::Rust => "
-                (source_file (function_item name: (identifier) @func.name))
-                ",
-            SupportedLang::Java => "
-                (source_file (function_item name: (identifier) @func.name))
-                ",
+            SupportedLang::Python => include_str!("queries/python.scm"),
+            SupportedLang::Rust => include_str!("queries/rust.scm"),
+            SupportedLang::Java => include_str!("queries/java.scm"),
         }
     }
 }
@@ -70,8 +64,9 @@ pub fn get_ast_structures(path: &Path) -> Option<String> {
     let mut matches = cursor.matches(&query, tree.root_node(), source_code.as_bytes()); // initializes streaming iterator
     while let Some(m) = matches.next() { // advances through each matched pattern
         for capture in m.captures() { // iterates over captured sub-nodes
+            let capture_name = &query.capture_names()[capture.index as usize];
             let node_text = &source_code[capture.node.byte_range()];
-            return Some(format!("Found function: {}", node_text));
+            return Some(format!("Found {}: {}", capture_name, node_text));
         }
     }
     Some("There's nothing to see here!".to_string())

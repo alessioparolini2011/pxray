@@ -16,7 +16,7 @@ pub fn print_tree(path: &Path)-> Result<(), String> {
                 let has_next: bool = matches!(entries.last(), Some(Some(_)));  // checks if this entry is the last of his directory
                 let connector: &str = if has_next {"├─"} else {"└─"};  // and depending on that decide what char to use
                 println!("{}{}─ {}", prefix, connector, path.file_name().unwrap_or_default().to_string_lossy());
-                println!("{}{}─ {}", prefix, connector, get_ast_structures(&path).unwrap_or_default());
+                println!("{}    {}─ {}", prefix, connector, get_ast_structures(&path).unwrap_or_default());
                 if path.is_dir() {
                     entries.push(None); // dir end placeholder
                     pipes.push(has_next);  // this is necessary to print the line to connecting entries in previous levels
