@@ -1,6 +1,8 @@
-use std::path::{Path, PathBuf}; //using resources to manage paths
+use std::path::{Path, PathBuf}; // using resources to manage paths
+use super::cst::get_ast_structures;
 
 pub fn print_tree(path: &Path)-> Result<(), String> {
+    // this function scans the directory and prints the tree of the entries
     let mut entries: Vec<Option<PathBuf>> = Vec::from([Some(path.to_path_buf())]);  // creates the Vector to store entries
     let mut pipes: Vec<bool> = Vec::new(); // this vec stores the levels (where to put | or not)
     loop {
@@ -14,6 +16,16 @@ pub fn print_tree(path: &Path)-> Result<(), String> {
                 let has_next: bool = matches!(entries.last(), Some(Some(_)));  // checks if this entry is the last of his directory
                 let connector: &str = if has_next {"├─"} else {"└─"};  // and depending on that decide what char to use
                 println!("{}{}─ {}", prefix, connector, path.file_name().unwrap_or_default().to_string_lossy());
+                if path.is_file() {
+                    if let Some(structures) = get_ast_structures(&path) {
+                        pipes.push(has_next);
+                        let file_prefix: String = pipes.iter().map(|&has_pipe| if has_pipe {"│   "} else {"    "}).collect();
+                        for s in structures {
+                            println!("{} {}", file_prefix, s);
+                        }
+                        pipes.pop();
+                    }
+                }
                 if path.is_dir() {
                     entries.push(None); // dir end placeholder
                     pipes.push(has_next);  // this is necessary to print the line to connecting entries in previous levels
@@ -42,4 +54,3 @@ pub fn print_tree(path: &Path)-> Result<(), String> {
     }
     Ok(())
 }
-

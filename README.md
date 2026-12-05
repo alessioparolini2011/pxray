@@ -12,20 +12,20 @@
 </p>
 
 <p align="center">
-  A lightning-fast CLI tool built in <strong>Rust</strong> to map Python projects, using instruments as trees or imports map to visualize and understand your codebase better!
+  A lightning-fast CLI tool built in <strong>Rust</strong> to map code projects, using instruments as trees or imports map to visualize and understand your codebase better!
 </p>
 
-> **The story behind the name:** **pxray** merges **X-Ray**—representing a tool that pierces beneath the surface to deeply inspect a codebase—with **P** for *project*. At the same time, the **P** at the front and the **y** at the end of X-ra**y** subtly spell **Py**, sealing its native Python DNA.
+>**The story behind the name:** **pxray** merges **"X-ray"**—representing a tool that pierces beneath the surface to deeply inspect a codebase—with **"p"** standing for **project**!
 
 ## The spark behind the project
 
 Every useful tool usually starts with a personal annoyance. For me, it was the daily friction of
 navigating medium-to-large Python codebases.
 
-When working with Python, a simple tree generator, however efficient it may be, **isn't enough**. I kept running into the same issues: my view constantly cluttered by `.venv/` or `__pycache__`, and no visibility on the real core engine--like imports, `__all__` definitions, classes, functions...
+When working on code projects, a simple tree generator, however efficient it may be, **isn't enough**. I kept running into the same issues: my view constantly cluttered by `.venv/` or `__pycache__`, and no visibility on the real core engine--like imports, definitions, classes, functions...
 I wanted something lightweight and instant that could cut through the noise and answer a simple question:
-*What does this codebase actually look under the hood?* That's why I started building **pxray: a tool capable of giving you an in-depth view of your project!**
-
+*What does this codebase actually look under the hood?* That's why I started building **pxray: a tool capable of giving you an in-depth view of your project!** 
+ 
 ## Why Rust?
 
 Good question. I chose **[Rust](https://www.rust-lang.org/)** not just because of its insane performance, but because I wanted
