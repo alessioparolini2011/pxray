@@ -1,15 +1,15 @@
 [package]
 name = "pxray"
-version = "0.3.1"
+version = "0.4.0"
 edition = "2024"
 rust-version = "1.90"
-description = "A lightweight CLI tool to scan your Python projects!"
+description = "A lightweight CLI tool to scan your code projects!"
 authors = ["Alessio Parolini"]
 license = "Apache-2.0"
 repository = "https://github.com/alessioparolini2011/pxray"
 homepage = "https://github.com/alessioparolini2011/pxray"
 readme = "README.md"
-keywords = ["cli", "python", "scanner", "developer-tools"]
+keywords = ["cli", "scanner", "developer-tools"]
 categories = ["command-line-utilities"]
 
 [dependencies]
