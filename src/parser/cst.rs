@@ -4,6 +4,7 @@ use tree_sitter::{Language, Parser, Query, QueryCursor, StreamingIterator};
 use tree_sitter_python::LANGUAGE as LANG_PYTHON;
 use tree_sitter_rust::LANGUAGE as LANG_RUST;
 use tree_sitter_java::LANGUAGE as LANG_JAVA;
+use colored::Colorize;
 
 enum SupportedLang {
     Python,
@@ -37,28 +38,29 @@ fn get_lang(path: &Path)-> Option<SupportedLang> {
         _ => None
     }
 }
-pub fn get_ast_structures(path: &Path) -> Option<String> {
+pub fn get_ast_structures(path: &Path) -> Option<Vec<String>> {
+    let mut resources: Vec<String> = vec![];
     let lang = match get_lang(path) {  // configuration of the right language
         Some(l) => l,
         None => return None,
     };
     let source_code = match fs::read_to_string(path) {  // reading the file content
         Ok(s) => s,
-        Err(_) => return Some("Error during file reading".to_string()),
+        Err(_) => return None,
     };
     let mut parser = Parser::new();
     let language = lang.set_parser();
     if parser.set_language(&language).is_err() { // checks if language can be configured
-        return Some("Error during code analyzing".to_string());
+        return None;
     }
     let tree = match parser.parse(&source_code, None) { // parses source code into ast
         Some(t) => t,
-        None => return Some("Error during code analyzing".to_string()),
+        None => return None,
     };
     let query_str = lang.get_query_source();
     let query = match Query::new(&language, query_str) { // compiles query pattern
         Ok(q) => q,
-        Err(_) => return Some("Error during code analyzing".to_string()),
+        Err(_) => return None,
     };
     let mut cursor = QueryCursor::new();
     let mut matches = cursor.matches(&query, tree.root_node(), source_code.as_bytes()); // initializes streaming iterator
@@ -66,8 +68,8 @@ pub fn get_ast_structures(path: &Path) -> Option<String> {
         for capture in m.captures() { // iterates over captured sub-nodes
             let capture_name = &query.capture_names()[capture.index as usize];
             let node_text = &source_code[capture.node.byte_range()];
-            return Some(format!("Found {}: {}", capture_name, node_text));
+            resources.push(format!("{} {}", capture_name.red(), node_text.green()).to_string());
         }
     }
-    Some("There's nothing to see here!".to_string())
+    Some(resources)
 }
