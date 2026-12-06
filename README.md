@@ -1,7 +1,7 @@
 <p align="center">
 <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/alessioparolini2011/pxray/039b8209651f4d0d0dc9607201c132a98817f93e/assets/pxray-white.svg">
-    <img align="center" alt="pxray logo" src="https://raw.githubusercontent.com/alessioparolini2011/pxray/039b8209651f4d0d0dc9607201c132a98817f93e/assets/pxray-black.svg" width="300">
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/alessioparolini2011/pxray/16d619a023678b52540746d45c677ae2a554d9d8/assets/pxray-logoV2-white.svg">
+    <img align="center" alt="pxray logo" src="https://raw.githubusercontent.com/alessioparolini2011/pxray/16d619a023678b52540746d45c677ae2a554d9d8/assets/pxray-logoV2-black.svg" width="300">
 </picture>
 </p>
 
