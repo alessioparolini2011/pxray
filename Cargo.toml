@@ -1,6 +1,6 @@
 [package]
 name = "pxray"
-version = "0.4.0"
+version = "0.5.1"
 edition = "2024"
 rust-version = "1.90"
 description = "A lightweight CLI tool to scan your code projects!"
@@ -21,7 +21,7 @@ tree-sitter-java = "0.23.5"
 colored = "3"
 
 [[bin]]
-name = "xray"
+name = "pxray"
 path = "src/main.rs"
 
 [profile.release]
@@ -29,3 +29,8 @@ opt-level = 3
 lto = true
 codegen-units = 1
 strip = true
+
+# The profile that 'dist' will build with
+[profile.dist]
+inherits = "release"
+lto = "thin"
