@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
+
+<svg
+   width="144.35605mm"
+   height="40.886921mm"
+   viewBox="0 0 144.35605 40.886921"
+   version="1.1"
+   id="svg1"
+   inkscape:version="1.4.4 (dcaf3e7, 2026-05-05)"
+   sodipodi:docname="pxray-logoV2-white.svg"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <sodipodi:namedview
+     id="namedview1"
+     pagecolor="#505050"
+     bordercolor="#ffffff"
+     borderopacity="1"
+     inkscape:showpageshadow="0"
+     inkscape:pageopacity="0"
+     inkscape:pagecheckerboard="1"
+     inkscape:deskcolor="#505050"
+     inkscape:document-units="mm"
+     inkscape:zoom="0.48373316"
+     inkscape:cx="272.87771"
+     inkscape:cy="54.782268"
+     inkscape:window-width="1366"
+     inkscape:window-height="745"
+     inkscape:window-x="-8"
+     inkscape:window-y="892"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="layer1" />
+  <defs
+     id="defs1">
+    <rect
+       x="-291.483"
+       y="-159.17867"
+       width="1368.5231"
+       height="769.01898"
+       id="rect5" />
+    <rect
+       x="66.152176"
+       y="388.64401"
+       width="1283.7656"
+       height="336.96262"
+       id="rect4" />
+    <rect
+       x="95.09375"
+       y="171.5822"
+       width="496.1413"
+       height="246.00339"
+       id="rect3" />
+    <rect
+       x="68.219429"
+       y="363.83694"
+       width="669.79077"
+       height="380.375"
+       id="rect1" />
+  </defs>
+  <g
+     inkscape:label="Livello 1"
+     inkscape:groupmode="layer"
+     id="layer1"
+     transform="translate(-32.513732,-133.89608)">
+    <text
+       xml:space="preserve"
+       style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:54.8339px;line-height:0;font-family:'Neue Haas Grotesk Text Pro';-inkscape-font-specification:'Neue Haas Grotesk Text Pro Bold';writing-mode:lr-tb;direction:ltr;fill:#000000;stroke-width:0.285593"
+       x="30.610023"
+       y="161.22281"
+       id="text5"
+       transform="scale(0.97833,1.02215)"><tspan
+         sodipodi:role="line"
+         id="tspan5"
+         style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;line-height:0;font-family:'Neue Haas Grotesk Text Pro';-inkscape-font-specification:'Neue Haas Grotesk Text Pro Bold';stroke-width:0.285593"
+         x="30.610023"
+         y="161.22281"><tspan
+           style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-family:'Neue Haas Grotesk Text Pro';-inkscape-font-specification:'Neue Haas Grotesk Text Pro Bold';fill:#007a24;fill-opacity:1;stroke-width:0.285593"
+           id="tspan6">p</tspan><tspan
+           style="font-style:italic;font-variant:normal;font-weight:bold;font-stretch:normal;font-family:'Neue Haas Grotesk Text Pro';-inkscape-font-specification:'Neue Haas Grotesk Text Pro Bold Italic';fill:#ffffff;stroke-width:0.285593"
+           id="tspan7">xray</tspan></tspan></text>
+  </g>
+</svg>
