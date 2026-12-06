@@ -39,7 +39,7 @@ fn get_lang(path: &Path)-> Option<SupportedLang> {
     }
 }
 pub fn get_ast_structures(path: &Path) -> Option<Vec<String>> {
-    let mut resources: Vec<String> = vec![];
+    let mut symbols: Vec<String> = vec![];
     let lang = match get_lang(path) {  // configuration of the right language
         Some(l) => l,
         None => return None,
@@ -68,8 +68,8 @@ pub fn get_ast_structures(path: &Path) -> Option<Vec<String>> {
         for capture in m.captures() { // iterates over captured sub-nodes
             let capture_name = &query.capture_names()[capture.index as usize];
             let node_text = &source_code[capture.node.byte_range()];
-            resources.push(format!("{} {}", capture_name.red(), node_text.green()).to_string());
+            symbols.push(format!("{} {}", capture_name.color("#88C0D0"), node_text.color("#A3BE8C")).to_string());
         }
     }
-    Some(resources)
+    Some(symbols)
 }
