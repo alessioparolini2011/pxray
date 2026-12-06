@@ -9,8 +9,3 @@
 
 (function_item
   name: (identifier) @function)
-
-(impl_item
-  body: (declaration_list
-          (function_item
-            name: (identifier) @method)))
