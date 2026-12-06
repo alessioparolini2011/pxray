@@ -55,9 +55,9 @@ You can check if everything it's ok with:
 ```shell
 pxray --version
 ```
-The base command to run the tool is:
+And try:
 ```shell
-xray  # without "p"! (I choose to act in this way to make it faster to type)
+pxray --help
 ```
 **You can also use the executable file, for now only works on Windows**
 
@@ -76,13 +76,20 @@ irm https://raw.githubusercontent.com/alessioparolini2011/pxray/main/install.ps1
 
 ### <span style="color: #249124;">tree</span>
 
-Generates an ASCII tree of the directory
+Generates an ASCII tree of the directory like this: <br>
+<img src="./assets/tree-example.png" width="300" alt="pxray tree example" />
 
 **Usage**
 
 ```shell
-xray --tree [PATH]  # default "."
+pxray --tree [PATH]  # default "."
 # you can also use "-t"
+```
+
+You can use the flag `--no-symbols` (or the short version `-S`) to remove the symbols printing from the tree (**you will not see the classes or function or other code resources**):
+
+```shell
+pxray --tree [PATH] --no-symbols
 ```
 
 
