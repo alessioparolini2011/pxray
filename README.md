@@ -45,40 +45,52 @@ leave a star **★** or drop a suggestion. Feedback is always welcome!
 
 ## How to install it?
 
-You can install **pxray** using prebuilt binaries via shell or PowerShell script, Homebrew, or directly via Cargo.
+Here you can find the different ways you can choose to install **pxray**, sorted by OS.
 
-### Install prebuilt binaries via shell script (macOS / Linux)
-Run the following command in your terminal:
+>[!TIP]
+>In each case, then run `pxray --help` to see if everything is correctly installed!
 
-```shell
-curl --proto '=https' --tlsv1.2 -sSf https://github.com/alessioparolini2011/pxray/releases/download/v0.5.1/pxray-installer.sh | sh
-```
+### Cross-platform
 
-### Install prebuilt binaries via PowerShell script (Windows)
-Run the following command in PowerShell:
+These are the solutions to install this tool that works **on every OS**.
 
-```powershell
-powershell -ExecutionPolicy Bypass -c "irm https://github.com/alessioparolini2011/pxray/releases/download/v0.5.1/pxray-installer.ps1 | iex"
-```
+**cargo**
 
-> [!NOTE]
-> **Windows SmartScreen:** Because pxray is an unsigned open-source binary, Windows may display a "Windows protected your PC" popup on the first run. Click "More info" and then "Run anyway" to proceed.
-
-### Install prebuilt binaries via Homebrew (macOS / Linux)
-If you use Homebrew, you can install pxray with:
-
-```shell
-brew install alessioparolini2011/tap/pxray
-```
-
-### Install via Cargo (Rust)
-To build and install pxray from source using Cargo (**requires [Rust +1.85](https://rust-lang.org/tools/install/)**), run:
-
+To use this method, you must have [Rust+1.90](https://rust-lang.org/tools/install/) installed on your machine.
+Type
 ```shell
 cargo install pxray
 ```
 
----
+### Windows
+
+These are the solution to install this tool that works **on Windows**.
+
+**Scoop**
+
+Using [Scoop](https://scoop.sh/), a CLI package manager, to avoid annoying SmartScreen messages.
+
+To install Scoop, run (**on Windows PowerShell**):
+```shell
+Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
+Invoke-RestMethod -Uri https://get.scoop.sh | Invoke-Expression  # this commands are took from Scoop website (https://scoop.sh/)
+```
+
+Then, to install **pxray**:
+```shell
+scoop bucket add alessioparolini2011 https://github.com/alessioparolini2011/scoop-alepar_cs  
+scoop install pxray
+```
+
+**PowerShell script**
+
+Open your terminal (be sure is **PowerShell**) and then run:
+```shell
+powershell -ExecutionPolicy Bypass -c "irm https://github.com/alessioparolini2011/pxray/releases/download/v0.5.1/pxray-installer.ps1 | iex"
+```
+>[!WARNING]
+>Using this specific method (the PS script), Windows may display an alert screen, SmartScreen (this is because **I recommend the first method, using Scoop**). To run pxray anyway, click "More info" and then "Run anyway". Anyway, if you don't trust the code you can check the code here in the repo!
+
 
 ## How to use it?
 
@@ -110,7 +122,6 @@ You can use the flag `--no-symbols` (or the short version `-S`) to remove the sy
 ```shell
 pxray --tree [PATH] --no-symbols
 ```
-
 
 
 
