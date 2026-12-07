@@ -43,15 +43,46 @@ leave a star **★** or drop a suggestion. Feedback is always welcome!
 
 ---
 
-## How to use it?
+## How to install it?
 
-**<span style="color: #e3c240;">To install and use pxray, you need [Rust +1.85](https://rust-lang.org/tools/install/) installed on your machine</span>**
+You can install **pxray** using prebuilt binaries via shell or PowerShell script, Homebrew, or directly via Cargo.
 
-Then, run in your terminal:
+### Install prebuilt binaries via shell script (macOS / Linux)
+Run the following command in your terminal:
+
+```shell
+curl --proto '=https' --tlsv1.2 -sSf https://github.com/alessioparolini2011/pxray/releases/download/v0.5.1/pxray-installer.sh | sh
+```
+
+### Install prebuilt binaries via PowerShell script (Windows)
+Run the following command in PowerShell:
+
+```powershell
+powershell -ExecutionPolicy Bypass -c "irm https://github.com/alessioparolini2011/pxray/releases/download/v0.5.1/pxray-installer.ps1 | iex"
+```
+
+> [!NOTE]
+> **Windows SmartScreen:** Because pxray is an unsigned open-source binary, Windows may display a "Windows protected your PC" popup on the first run. Click "More info" and then "Run anyway" to proceed.
+
+### Install prebuilt binaries via Homebrew (macOS / Linux)
+If you use Homebrew, you can install pxray with:
+
+```shell
+brew install alessioparolini2011/tap/pxray
+```
+
+### Install via Cargo (Rust)
+To build and install pxray from source using Cargo (**requires [Rust +1.85](https://rust-lang.org/tools/install/)**), run:
+
 ```shell
 cargo install pxray
 ```
-You can check if everything it's ok with:
+
+---
+
+## How to use it?
+
+You can check if everything is ok with:
 ```shell
 pxray --version
 ```
@@ -59,18 +90,6 @@ And try:
 ```shell
 pxray --help
 ```
-**You can also use the executable file, for now only works on Windows**
-
-Run this command in PowerShell to automatically download `pxray` and add it to your `PATH`:
-
-```powershell
-irm https://raw.githubusercontent.com/alessioparolini2011/pxray/main/install.ps1 | iex
-```
-
->[!NOTE]
->Windows SmartScreen: Because pxray is an unsigned open-source binary, Windows may display a "Windows protected your PC" popup on the first run. Click "More info" and then "Run anyway" to proceed.
-
-[Here](#features) you can find **pxray** features and how to use them!
 
 ## Features
 
