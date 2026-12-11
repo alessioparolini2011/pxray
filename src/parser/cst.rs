@@ -4,7 +4,13 @@ use tree_sitter::{Language, Parser, Query, QueryCursor, StreamingIterator};
 use tree_sitter_python::LANGUAGE as LANG_PYTHON;
 use tree_sitter_rust::LANGUAGE as LANG_RUST;
 use tree_sitter_java::LANGUAGE as LANG_JAVA;
-use colored::Colorize;
+use crate::parser::nodes::TreeNode::{Class, Function};
+use super::nodes::TreeNode;
+
+struct LangSyntax {  // contains the right names for every supported lang parser sintax
+    pub class_kinds: &'static [&'static str],
+    pub function_kinds: &'static [&'static str]
+}
 
 enum SupportedLang {
     Python,
@@ -27,6 +33,23 @@ impl SupportedLang {
             SupportedLang::Java => include_str!("queries/java.scm"),
         }
     }
+
+    fn get_language_syntax(&self) -> LangSyntax {
+        match self {
+            SupportedLang::Python => LangSyntax {
+                class_kinds: &["class_definition"],
+                function_kinds: &["function_definition"],
+            },
+            SupportedLang::Java => LangSyntax {
+                class_kinds: &["class_declaration", "interface_declaration"],
+                function_kinds: &["method_declaration", "constructor_declaration"],
+            },
+            SupportedLang::Rust => LangSyntax {
+                class_kinds: &["struct_item", "enum_item", "trait_item"],
+                function_kinds: &["function_item"],
+            }
+        }
+    }
 }
 
 fn get_lang(path: &Path)-> Option<SupportedLang> {
@@ -38,8 +61,8 @@ fn get_lang(path: &Path)-> Option<SupportedLang> {
         _ => None
     }
 }
-pub fn get_ast_structures(path: &Path) -> Option<Vec<String>> {
-    let mut symbols: Vec<String> = vec![];
+pub fn get_ast_structures(path: &Path) -> Option<Vec<TreeNode>> {
+    let mut symbols: Vec<Option<TreeNode>> = vec![];
     let lang = match get_lang(path) {  // configuration of the right language
         Some(l) => l,
         None => return None,
@@ -64,12 +87,35 @@ pub fn get_ast_structures(path: &Path) -> Option<Vec<String>> {
     };
     let mut cursor = QueryCursor::new();
     let mut matches = cursor.matches(&query, tree.root_node(), source_code.as_bytes()); // initializes streaming iterator
+    let capture_names = query.capture_names();
     while let Some(m) = matches.next() { // advances through each matched pattern
-        for capture in m.captures() { // iterates over captured sub-nodes
-            let capture_name = &query.capture_names()[capture.index as usize];
-            let node_text = &source_code[capture.node.byte_range()];
-            symbols.push(format!("{} {}", capture_name.color("#88C0D0"), node_text.color("#A3BE8C")).to_string());
-        }
+        return None;
     }
-    Some(symbols)
+    None
+}
+
+fn get_members(node: tree_sitter::Node, lang: &SupportedLang, source_code: &[u8]) -> Option<Vec<Option<TreeNode>>> {
+    let mut children: Vec<Option<TreeNode>> = Vec::new();
+    let lang_class_syntax = lang.get_language_syntax().class_kinds;
+    let lang_func_syntax = lang.get_language_syntax().function_kinds;
+
+    if let Some(body_node) = node.child_by_field_name("body") {  // gets the body
+        let mut cursor = body_node.walk();
+        for child in body_node.named_children(&mut cursor) {  // analyzes every child node in the body
+            if lang_class_syntax.contains(&child.kind()) {
+                if let Some(name_node) = child.child_by_field_name("name") {
+                    let name = name_node.utf8_text(&source_code).unwrap_or_default().to_string();
+                    children.push(Some(Class(name)));
+                }
+            }
+            if lang_func_syntax.contains(&child.kind()) {
+                if let Some(name_node) = child.child_by_field_name("name") {
+                    let name = name_node.utf8_text(&source_code).unwrap_or_default().to_string();
+                    children.push(Some(Function(name)))
+                }
+            }
+        }
+        return Some(children);
+    }
+    None
 }
