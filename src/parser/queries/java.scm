@@ -1,11 +1,5 @@
 (class_declaration
-  name: (identifier) @class)
-
-(interface_declaration
-  name: (identifier) @interface)
+  name: (identifier) @class.name) @class.body
 
 (method_declaration
-  name: (identifier) @method)
-
-(constructor_declaration
-  name: (identifier) @constructor)
+  name: (identifier) @method.name) @method.body
