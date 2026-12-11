@@ -1,11 +1,7 @@
-(struct_item
-  name: (type_identifier) @struct)
+(struct_item) @class
 
-(enum_item
-  name: (type_identifier) @enum)
+(enum_item) @class
 
-(trait_item
-  name: (type_identifier) @trait)
+(trait_item) @class
 
-(function_item
-  name: (identifier) @function)
+(function_item) @function
