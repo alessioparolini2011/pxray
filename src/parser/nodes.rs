@@ -1,22 +1,18 @@
 use std::path::PathBuf;
 use colored::Colorize;
 
-struct RawSymbol {
-    name: String,  // the symbol name
-    range: std::ops::Range<usize>  // his range
-}
 pub enum TreeNode {  // these nodes rapresent the different types of possibile nodes ths parser might find in the tree
     Directory(PathBuf),  // a classic OS directory
     File(PathBuf),  // a classic OS file
-    Class(RawSymbol),  // a code container (represents a generic structure that contains ohter symbols like classes or structs and their impl)
-    Function(RawSymbol),  // a function
-    Method(RawSymbol),  // a function inside a class
+    Class(String),  // a code container (represents a generic structure that contains ohter symbols like classes or structs and their impl)
+    Function(String),  // a function
+    Method(String),  // a function inside a class
 }
 impl TreeNode {
     fn show_name(&self) -> String {  // return the String with the effective object name
         match self {
             TreeNode::Directory(p) | TreeNode::File(p) => p.file_name().unwrap_or_default().to_string_lossy().to_string(),
-            TreeNode::Class(sym) | TreeNode::Function(sym) | TreeNode::Method(sym) => sym.name.to_string()
+            TreeNode::Class(n) | TreeNode::Function(n) | TreeNode::Method(n) => n.to_string()
         }
     }
     pub fn color_name(&self, color: bool)-> String {
