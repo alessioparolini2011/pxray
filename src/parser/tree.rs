@@ -20,10 +20,10 @@ pub fn print_tree(root: TreeNode, color: bool, symbols: bool, lang: Option<&Supp
                 let name: String = e.color_name(color);
                 print_node(&prefix, connector, &name);
                 if !symbols && let TreeNode::File(p) = e {
-                    if let Some(lang) = get_lang(&p) && let Some(source_code) = source_code {
-                        if let Some(tree) = get_cst_tree(&p, &lang){
+                    if let Some(lang) = get_lang(&p) {
+                        if let Some((tree, source_code)) = get_cst_tree(&p, &lang){
                             let root_node = TreeNode::Symbol(String::new(), tree.root_node());
-                            if let Err(_) = print_tree(root_node, color, symbols, Some(&lang), Some(&source_code)) {
+                            if let Err(_) = print_tree(root_node, color, symbols, Some(&lang), Some(&source_code.as_bytes())) {
                                 return Err(String::from("Error while reading the code!"))
                             }
                         }
