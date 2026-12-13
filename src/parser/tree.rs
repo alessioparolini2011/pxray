@@ -1,19 +1,11 @@
-use std::path::{Path, PathBuf}; // using resources to manage paths
-use super::cst::get_ast_structures;
-use colored::Colorize;
+use std::path::{PathBuf};
+// using resources to manage paths
+use super::cst::{get_cst_tree, get_children, SupportedLang, get_lang};
+use super::utils::{print_node, TreeNode};
 
-
-pub fn print_tree(path: &Path, symbols: bool)-> Result<(), String> {
+pub fn print_tree(root: TreeNode, color: bool, symbols: bool, lang: Option<&SupportedLang>, source_code: Option<&[u8]>)-> Result<(), String> {
     // this function scans the directory and prints the tree of the entries
-    let root = if path.is_dir() {
-        Node::Directory(path.to_path_buf())
-    }
-    else if path.is_file() {
-        Node::File(path.to_path_buf())
-    } else {
-        return Err(format!("Error during the parsing: the given path {} is neither a directory nor a file!", path.display()))
-    };
-    let mut entries: Vec<Option<Node>> = Vec::from([Some(root)]);  // creates the Vector to store entries
+    let mut entries: Vec<Option<TreeNode>> = Vec::from([Some(root)]);  // creates the Vector to store entries
     let mut pipes: Vec<bool> = Vec::new(); // this vec stores the levels (where to put | or not)
     loop {
         let element = match entries.pop() {
@@ -25,19 +17,20 @@ pub fn print_tree(path: &Path, symbols: bool)-> Result<(), String> {
                 let prefix: String = pipes.iter().map(|&has_pipe| if has_pipe {"│   "} else {"    "}).collect();  // build a prefix depending on which level it reached
                 let has_next: bool = matches!(entries.last(), Some(Some(_)));  // checks if this entry is the last of his directory
                 let connector: &str = if has_next {"├─"} else {"└─"};  // and depending on that decide what char to use
-                let name: String = e.file_name().unwrap_or_default().to_string_lossy().to_string();
-                println!("{}{}─ {}", prefix, connector, if path.is_dir() {name.color("#F28B66")} else {name.white()});
-                if !symbols && path.is_file() {
-                    if let Some(structures) = get_ast_structures(&path) {
-                        pipes.push(has_next);
-                        let file_prefix: String = pipes.iter().map(|&has_pipe| if has_pipe {"│   "} else {"    "}).collect();
-                        for s in structures {
-                            println!("{} {}", file_prefix, s);
+                let name: String = e.color_name(color);
+                print_node(&prefix, connector, &name);
+                if !symbols && let TreeNode::File(p) = e {
+                    if let Some(lang) = get_lang(&p) && let Some(source_code) = source_code {
+                        if let Some(tree) = get_cst_tree(&p, &lang){
+                            let root_node = TreeNode::Symbol(String::new(), tree.root_node());
+                            if let Err(_) = print_tree(root_node, color, symbols, Some(&lang), Some(&source_code)) {
+                                return Err(String::from("Error while reading the code!"))
+                            }
                         }
-                        pipes.pop();
                     }
+                    continue
                 }
-                if path.is_dir() {
+                if let TreeNode::Directory(path) = &e {
                     entries.push(None); // dir end placeholder
                     pipes.push(has_next);  // this is necessary to print the line to connecting entries in previous levels
                     if let Ok(subdir) = path.read_dir() {
@@ -49,10 +42,26 @@ pub fn print_tree(path: &Path, symbols: bool)-> Result<(), String> {
                             };
                         }
                         children.sort_by_key(|path| path.to_string_lossy().to_lowercase());  // it orders the resources like an IDE would do
-                        children.reverse();  // this is necessary because the algorithm read the list starting from the end
+                        children.reverse();  // this is necessary because the algorithm read the list starting backwards
                         for e in children {
-                            entries.push(Some(e));  // adds the new entries
+                            let node = if e.is_dir() {
+                                TreeNode::Directory(e)
+                            } else if e.is_file() {
+                                TreeNode::File(e)
+                            } else {
+                                continue;
+                            };
+                            entries.push(Some(node));
                         }
+                    }
+                }
+                if let TreeNode::Symbol(_, node) = e {
+                    entries.push(None);
+                    pipes.push(has_next);
+                    if let Some(lang) = lang && let Some(source_code) = source_code {
+                        let mut children = get_children(node, &lang, source_code);
+                        children.reverse();
+                        entries.extend(children)
                     }
                 }
                 continue
