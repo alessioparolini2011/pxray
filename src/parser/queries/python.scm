@@ -1,3 +1,0 @@
-(class_definition) @class
-
-(function_definition) @function
