@@ -82,7 +82,7 @@ pub fn get_children<'n>(node: tree_sitter::Node<'n>, lang: &SupportedLang, sourc
     children
 }
 
-pub fn get_cst_tree(path: &Path, lang: &SupportedLang) -> Option<Tree> {
+pub fn get_cst_tree(path: &Path, lang: &SupportedLang) -> Option<(Tree, String)> {
     let source_code = match fs::read_to_string(path) {  // reading the file content
         Ok(s) => s,
         Err(_) => return None,
@@ -92,9 +92,6 @@ pub fn get_cst_tree(path: &Path, lang: &SupportedLang) -> Option<Tree> {
     if parser.set_language(&language).is_err() { // checks if language can be configured
         return None;
     }
-    let tree = match parser.parse(&source_code, None) { // parses source code into ast
-        Some(t) => Some(t),
-        None => None,
-    };
-    tree
+    let tree =parser.parse(&source_code, None)?;
+    Some((tree, source_code))
 }
