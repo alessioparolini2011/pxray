@@ -24,8 +24,8 @@ fn main()-> () {
             eprintln!("Error with the given path! It neither a dir nor a file!");
             process::exit(1);
         }
-
-        if let Err(err) = parser::tree::print_tree(root, true, args.no_symbols, None, None) {
+        let mut pipes: Vec<bool> = Vec::new();
+        if let Err(err) = parser::tree::print_tree(root, true, args.no_symbols, &mut pipes, None, None) {
             eprintln!("{}", err.to_string());
             process::exit(1);
         }
