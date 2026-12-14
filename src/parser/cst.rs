@@ -1,12 +1,18 @@
 use std::fs;
 use std::path::Path;
-use tree_sitter::{Language, Parser, Query, QueryCursor, StreamingIterator};
+use tree_sitter::{Language, Parser, Tree};
 use tree_sitter_python::LANGUAGE as LANG_PYTHON;
 use tree_sitter_rust::LANGUAGE as LANG_RUST;
 use tree_sitter_java::LANGUAGE as LANG_JAVA;
-use colored::Colorize;
+use crate::parser::utils::TreeNode::{Symbol};
+use super::utils::TreeNode;
 
-enum SupportedLang {
+struct LangSyntax {  // contains the right names for every supported lang parser sintax
+    pub class_kinds: &'static [&'static str],
+    pub function_kinds: &'static [&'static str]
+}
+
+pub enum SupportedLang {
     Python,
     Rust,
     Java,
@@ -20,16 +26,26 @@ impl SupportedLang {
             SupportedLang::Java => LANG_JAVA.into(),
         }
     }
-    fn get_query_source(&self) -> &'static str {  // this function match the correct pattern for every query
+
+    fn get_language_syntax(&self) -> LangSyntax {
         match self {
-            SupportedLang::Python => include_str!("queries/python.scm"),
-            SupportedLang::Rust => include_str!("queries/rust.scm"),
-            SupportedLang::Java => include_str!("queries/java.scm"),
+            SupportedLang::Python => LangSyntax {
+                class_kinds: &["class_definition"],
+                function_kinds: &["function_definition"],
+            },
+            SupportedLang::Java => LangSyntax {
+                class_kinds: &["class_declaration", "interface_declaration"],
+                function_kinds: &["method_declaration", "constructor_declaration"],
+            },
+            SupportedLang::Rust => LangSyntax {
+                class_kinds: &["struct_item", "enum_item", "trait_item"],
+                function_kinds: &["function_item"],
+            }
         }
     }
 }
 
-fn get_lang(path: &Path)-> Option<SupportedLang> {
+pub fn get_lang(path: &Path)-> Option<SupportedLang> {
     let extension = path.extension().and_then(|ext| ext.to_str()).unwrap_or_default();
     match extension {  // match the extension with the related language
         "py" | "pyw" | "pyi" => Some(SupportedLang::Python),
@@ -38,12 +54,28 @@ fn get_lang(path: &Path)-> Option<SupportedLang> {
         _ => None
     }
 }
-pub fn get_ast_structures(path: &Path) -> Option<Vec<String>> {
-    let mut symbols: Vec<String> = vec![];
-    let lang = match get_lang(path) {  // configuration of the right language
-        Some(l) => l,
-        None => return None,
-    };
+
+pub fn get_children<'n>(node: tree_sitter::Node<'n>, lang: &SupportedLang, source_code: &[u8])-> Vec<Option<TreeNode<'n>>> {
+    let mut children: Vec<Option<TreeNode>> = Vec::new();
+    let lang_class_syntax = lang.get_language_syntax().class_kinds;
+    let lang_func_syntax = lang.get_language_syntax().function_kinds;
+    let target_node = node.child_by_field_name("body").unwrap_or(node);  // gets the body if it exists, otherwise uses the node itself
+
+    let mut cursor = target_node.walk();
+    for child in target_node.named_children(&mut cursor) {  // analyzes every child node in the body
+        if lang_class_syntax.contains(&child.kind()) || lang_func_syntax.contains(&child.kind()) {
+            if let Some(name_node) = child.child_by_field_name("name") {
+                let name = name_node.utf8_text(source_code).unwrap_or_default().to_string();
+                children.push(Some(Symbol(name, child)));
+            }
+        }
+    }
+    children.reverse();  // reverses the order so the stack reads them top-to-bottom
+    children
+}
+
+
+pub fn get_cst_tree(path: &Path, lang: &SupportedLang) -> Option<(Tree, String)> {
     let source_code = match fs::read_to_string(path) {  // reading the file content
         Ok(s) => s,
         Err(_) => return None,
@@ -53,23 +85,6 @@ pub fn get_ast_structures(path: &Path) -> Option<Vec<String>> {
     if parser.set_language(&language).is_err() { // checks if language can be configured
         return None;
     }
-    let tree = match parser.parse(&source_code, None) { // parses source code into ast
-        Some(t) => t,
-        None => return None,
-    };
-    let query_str = lang.get_query_source();
-    let query = match Query::new(&language, query_str) { // compiles query pattern
-        Ok(q) => q,
-        Err(_) => return None,
-    };
-    let mut cursor = QueryCursor::new();
-    let mut matches = cursor.matches(&query, tree.root_node(), source_code.as_bytes()); // initializes streaming iterator
-    while let Some(m) = matches.next() { // advances through each matched pattern
-        for capture in m.captures() { // iterates over captured sub-nodes
-            let capture_name = &query.capture_names()[capture.index as usize];
-            let node_text = &source_code[capture.node.byte_range()];
-            symbols.push(format!("{} {}", capture_name.color("#88C0D0"), node_text.color("#A3BE8C")).to_string());
-        }
-    }
-    Some(symbols)
+    let tree =parser.parse(&source_code, None)?;
+    Some((tree, source_code))
 }

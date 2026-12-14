@@ -1,34 +1,40 @@
-use std::path::{Path, PathBuf}; // using resources to manage paths
-use super::cst::get_ast_structures;
-use colored::Colorize;
+use std::path::{PathBuf};
+// using resources to manage paths
+use super::cst::{get_cst_tree, get_children, SupportedLang, get_lang};
+use super::utils::{print_node, TreeNode};
 
-pub fn print_tree(path: &Path, symbols: bool)-> Result<(), String> {
+pub fn print_tree(root: TreeNode, color: bool, symbols: bool, pipes: &mut Vec<bool>, lang: Option<&SupportedLang>, source_code: Option<&[u8]>)-> Result<(), String> {
     // this function scans the directory and prints the tree of the entries
-    let mut entries: Vec<Option<PathBuf>> = Vec::from([Some(path.to_path_buf())]);  // creates the Vector to store entries
-    let mut pipes: Vec<bool> = Vec::new(); // this vec stores the levels (where to put | or not)
+    let mut entries: Vec<Option<TreeNode>> = Vec::from([Some(root)]);  // creates the Vector to store entries
     loop {
         let element = match entries.pop() {
             Some(entry) => entry,
             None => break,  // if the vector is empty, the directory is finished
         };
         match element {  // if the element contains a path, it prints it
-            Some(path) => {
+            Some(e) => {
                 let prefix: String = pipes.iter().map(|&has_pipe| if has_pipe {"│   "} else {"    "}).collect();  // build a prefix depending on which level it reached
                 let has_next: bool = matches!(entries.last(), Some(Some(_)));  // checks if this entry is the last of his directory
                 let connector: &str = if has_next {"├─"} else {"└─"};  // and depending on that decide what char to use
-                let name: String = path.file_name().unwrap_or_default().to_string_lossy().to_string();
-                println!("{}{}─ {}", prefix, connector, if path.is_dir() {name.color("#F28B66")} else {name.white()});
-                if !symbols && path.is_file() {
-                    if let Some(structures) = get_ast_structures(&path) {
-                        pipes.push(has_next);
-                        let file_prefix: String = pipes.iter().map(|&has_pipe| if has_pipe {"│   "} else {"    "}).collect();
-                        for s in structures {
-                            println!("{} {}", file_prefix, s);
-                        }
-                        pipes.pop();
-                    }
+                let name: String = e.color_name(color);
+                if !name.is_empty() {  // avoids printing the empty cst root node
+                    print_node(&prefix, connector, &name);
                 }
-                if path.is_dir() {
+                if !symbols && let TreeNode::File(p) = e {
+                    if let Some(lang) = get_lang(&p) {
+                        if let Some((tree, source_code)) = get_cst_tree(&p, &lang) {
+                            let root_node = TreeNode::Symbol(String::new(), tree.root_node());
+                            pipes.push(has_next);  // adds the file level indentation before entering symbols
+                            let res = print_tree(root_node, color, symbols, pipes, Some(&lang), Some(source_code.as_bytes()));
+                            pipes.pop();  // restores the indentation level once the file is done
+                            if res.is_err() {
+                                return Err(String::from("Error while reading the code!"))
+                            }
+                        }
+                    }
+                    continue
+                }
+                if let TreeNode::Directory(path) = &e {
                     entries.push(None); // dir end placeholder
                     pipes.push(has_next);  // this is necessary to print the line to connecting entries in previous levels
                     if let Ok(subdir) = path.read_dir() {
@@ -40,10 +46,27 @@ pub fn print_tree(path: &Path, symbols: bool)-> Result<(), String> {
                             };
                         }
                         children.sort_by_key(|path| path.to_string_lossy().to_lowercase());  // it orders the resources like an IDE would do
-                        children.reverse();  // this is necessary because the algorithm read the list starting from the end
+                        children.reverse();  // this is necessary because the algorithm read the list starting backwards
                         for e in children {
-                            entries.push(Some(e));  // adds the new entries
+                            let node = if e.is_dir() {
+                                TreeNode::Directory(e)
+                            } else if e.is_file() {
+                                TreeNode::File(e)
+                            } else {
+                                continue;
+                            };
+                            entries.push(Some(node));
                         }
+                    }
+                }
+                if let TreeNode::Symbol(_, node) = e {
+                    if !name.is_empty() {  // pushes indentation only for real symbols, not the file root
+                        entries.push(None);
+                        pipes.push(has_next);
+                    }
+                    if let Some(lang) = lang && let Some(source_code) = source_code {
+                        let children = get_children(node, &lang, source_code);  // already reversed inside get_children
+                        entries.extend(children)
                     }
                 }
                 continue
