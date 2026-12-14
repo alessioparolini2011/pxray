@@ -59,28 +59,21 @@ pub fn get_children<'n>(node: tree_sitter::Node<'n>, lang: &SupportedLang, sourc
     let mut children: Vec<Option<TreeNode>> = Vec::new();
     let lang_class_syntax = lang.get_language_syntax().class_kinds;
     let lang_func_syntax = lang.get_language_syntax().function_kinds;
+    let target_node = node.child_by_field_name("body").unwrap_or(node);  // gets the body if it exists, otherwise uses the node itself
 
-    if let Some(body_node) = node.child_by_field_name("body") {  // gets the body if it exists
-        let mut cursor = body_node.walk();
-        for child in body_node.named_children(&mut cursor) {  // analyzes every child node in the body
-            if lang_class_syntax.contains(&child.kind()) {
-                if let Some(name_node) = child.child_by_field_name("name") {
-                    let name = name_node.utf8_text(&source_code).unwrap_or_default().to_string();
-                    children.push(Some(Symbol(name, child)));
-                }
-            }
-            else if lang_func_syntax.contains(&child.kind()) {
-                if let Some(name_node) = child.child_by_field_name("name") {
-                    let name = name_node.utf8_text(&source_code).unwrap_or_default().to_string();
-                    children.push(Some(Symbol(name, child)));
-                }
+    let mut cursor = target_node.walk();
+    for child in target_node.named_children(&mut cursor) {  // analyzes every child node in the body
+        if lang_class_syntax.contains(&child.kind()) || lang_func_syntax.contains(&child.kind()) {
+            if let Some(name_node) = child.child_by_field_name("name") {
+                let name = name_node.utf8_text(source_code).unwrap_or_default().to_string();
+                children.push(Some(Symbol(name, child)));
             }
         }
-        children.reverse();
-        return children
     }
+    children.reverse();  // reverses the order so the stack reads them top-to-bottom
     children
 }
+
 
 pub fn get_cst_tree(path: &Path, lang: &SupportedLang) -> Option<(Tree, String)> {
     let source_code = match fs::read_to_string(path) {  // reading the file content
