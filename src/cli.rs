@@ -7,4 +7,6 @@ pub struct Cli {
     pub tree: Option<PathBuf>,
     #[arg(short = 'S', long)]
     pub no_symbols: bool,
+    #[arg(short = 'C', long)]
+    pub no_colors: bool
 }
