@@ -25,7 +25,7 @@ fn main()-> () {
             process::exit(1);
         }
         let mut pipes: Vec<bool> = Vec::new();
-        if let Err(err) = parser::tree::print_tree(root, true, args.no_symbols, &mut pipes, None, None) {
+        if let Err(err) = parser::tree::print_tree(root, args.no_colors, args.no_symbols, &mut pipes, None, None) {
             eprintln!("{}", err.to_string());
             process::exit(1);
         }
