@@ -60,7 +60,6 @@ pub fn get_children<'n>(node: tree_sitter::Node<'n>, lang: &SupportedLang, sourc
     let lang_class_syntax = lang.get_language_syntax().class_kinds;
     let lang_func_syntax = lang.get_language_syntax().function_kinds;
     let target_node = node.child_by_field_name("body").unwrap_or(node);  // gets the body if it exists, otherwise uses the node itself
-
     let mut cursor = target_node.walk();
     for child in target_node.named_children(&mut cursor) {  // analyzes every child node in the body
         if lang_class_syntax.contains(&child.kind()) || lang_func_syntax.contains(&child.kind()) {
