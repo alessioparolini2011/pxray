@@ -58,9 +58,11 @@ pub fn print_tree(root: TreeNode, color: bool, symbols: bool, pipes: &mut Vec<bo
                         }
                     }
                 }
-                if let TreeNode::Symbol(_, node) = e { // pushes indentation only for real symbols, not the file root
-                    entries.push(None);
-                    pipes.push(has_next);
+                if let TreeNode::Symbol(_, node) = e {
+                    if !e.show_name().is_empty() {  // pushes indentation only for real symbols, not the file root
+                        entries.push(None);
+                        pipes.push(has_next);
+                    }
                     if let Some(lang) = lang && let Some(source_code) = source_code {
                         let children = get_children(node, &lang, source_code);  // already reversed inside get_children
                         entries.extend(children)
