@@ -16,8 +16,7 @@ pub fn print_tree(root: TreeNode, color: bool, symbols: bool, pipes: &mut Vec<bo
                 let prefix: String = pipes.iter().map(|&has_pipe| if has_pipe {"│   "} else {"    "}).collect();  // build a prefix depending on which level it reached
                 let has_next: bool = matches!(entries.last(), Some(Some(_)));  // checks if this entry is the last of his directory
                 let connector: &str = if has_next {"├─"} else {"└─"};  // and depending on that decide what char to use
-                let name: String = e.color_name(color);
-                if !name.is_empty() {  // avoids printing the empty cst root node
+                if let Some(name) = e.color_name(color){  // avoids printing the empty cst root node
                     print_node(&prefix, connector, &name);
                 }
                 if !symbols && let TreeNode::File(p) = e {
@@ -59,11 +58,9 @@ pub fn print_tree(root: TreeNode, color: bool, symbols: bool, pipes: &mut Vec<bo
                         }
                     }
                 }
-                if let TreeNode::Symbol(_, node) = e {
-                    if !name.is_empty() {  // pushes indentation only for real symbols, not the file root
-                        entries.push(None);
-                        pipes.push(has_next);
-                    }
+                if let TreeNode::Symbol(_, node) = e { // pushes indentation only for real symbols, not the file root
+                    entries.push(None);
+                    pipes.push(has_next);
                     if let Some(lang) = lang && let Some(source_code) = source_code {
                         let children = get_children(node, &lang, source_code);  // already reversed inside get_children
                         entries.extend(children)
