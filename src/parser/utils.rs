@@ -7,7 +7,7 @@ pub enum TreeNode<'n> {  // these nodes rapresent the different types of possibi
     Symbol(String, Node<'n>),  // a code symbol name (a class, a function, an impl...)
 }
 impl<'n> TreeNode<'n> {
-    fn show_name(&self) -> String {  // return the String with the effective object name
+    pub fn show_name(&self) -> String {  // return the String with the effective object name
         match self {
             TreeNode::Directory(p) | TreeNode::File(p) => p.file_name().unwrap_or_default().to_string_lossy().to_string(),
             TreeNode::Symbol(s, _) => s.to_string()
