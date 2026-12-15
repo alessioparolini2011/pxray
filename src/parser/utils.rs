@@ -13,11 +13,26 @@ impl<'n> TreeNode<'n> {
             TreeNode::Symbol(s, _) => s.to_string()
         }
     }
-    pub fn color_name(&self, color: bool)-> String {
+    pub fn color_name(&self, color: bool) -> Option<String> {
+        let name = self.show_name();  // getting the name of the node
         match self {
-            TreeNode::Directory(_) => if color {self.show_name().red().to_string()} else {self.show_name()},
-            TreeNode::File(_) => self.show_name(), // files are blank
-            TreeNode::Symbol(_, _) => if color {self.show_name().magenta().to_string()} else {self.show_name()}
+            TreeNode::Directory(_) => {
+                if color {
+                    Some(name.green().to_string())
+                } else {
+                    Some(name)
+                }
+            }
+            TreeNode::File(_) => Some(name),
+            TreeNode::Symbol(_, _) => {
+                if name.is_empty() {
+                    None
+                } else if color {
+                    Some(name.cyan().to_string())
+                } else {
+                    Some(name)
+                }
+            }
         }
     }
 }
