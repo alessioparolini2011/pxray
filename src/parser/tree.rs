@@ -27,7 +27,7 @@ pub fn print_tree(root: TreeNode, color: bool, symbols: bool, pipes: &mut Vec<bo
                             let res = print_tree(root_node, color, symbols, pipes, Some(&lang), Some(source_code.as_bytes()));
                             pipes.pop();  // restores the indentation level once the file is done
                             if res.is_err() {
-                                return Err(String::from("Error while reading the code!"))
+                                return Err(String::from(format!("Error while parsing the code in file {}!", p.file_name().unwrap_or_default().display(), )))
                             }
                         }
                     }
