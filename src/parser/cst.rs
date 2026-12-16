@@ -55,6 +55,20 @@ pub fn get_lang(path: &Path)-> Option<SupportedLang> {
     }
 }
 
+pub fn get_cst_tree(path: &Path, lang: &SupportedLang) -> Option<(Tree, String)> {
+    let source_code = match fs::read_to_string(path) {  // reading the file content
+        Ok(s) => s,
+        Err(_) => return None,
+    };
+    let mut parser = Parser::new();
+    let language = lang.set_parser();
+    if parser.set_language(&language).is_err() { // checks if language can be configured
+        return None;
+    }
+    let tree =parser.parse(&source_code, None)?;
+    Some((tree, source_code))
+}
+
 pub fn get_children<'n>(node: tree_sitter::Node<'n>, lang: &SupportedLang, source_code: &[u8])-> Vec<Option<TreeNode<'n>>> {
     let mut children: Vec<Option<TreeNode>> = Vec::new();
     let lang_class_syntax = lang.get_language_syntax().class_kinds;
@@ -71,19 +85,4 @@ pub fn get_children<'n>(node: tree_sitter::Node<'n>, lang: &SupportedLang, sourc
     }
     children.reverse();  // reverses the order so the stack reads them top-to-bottom
     children
-}
-
-
-pub fn get_cst_tree(path: &Path, lang: &SupportedLang) -> Option<(Tree, String)> {
-    let source_code = match fs::read_to_string(path) {  // reading the file content
-        Ok(s) => s,
-        Err(_) => return None,
-    };
-    let mut parser = Parser::new();
-    let language = lang.set_parser();
-    if parser.set_language(&language).is_err() { // checks if language can be configured
-        return None;
-    }
-    let tree =parser.parse(&source_code, None)?;
-    Some((tree, source_code))
 }
