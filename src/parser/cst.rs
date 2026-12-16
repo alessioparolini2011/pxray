@@ -4,7 +4,6 @@ use tree_sitter::{Language, Parser, Tree};
 use tree_sitter_python::LANGUAGE as LANG_PYTHON;
 use tree_sitter_rust::LANGUAGE as LANG_RUST;
 use tree_sitter_java::LANGUAGE as LANG_JAVA;
-use crate::parser::utils::TreeNode::{Symbol};
 use super::utils::TreeNode;
 
 struct LangSyntax {  // contains the right names for every supported lang parser sintax
@@ -79,7 +78,7 @@ pub fn get_children<'n>(node: tree_sitter::Node<'n>, lang: &SupportedLang, sourc
         if lang_class_syntax.contains(&child.kind()) || lang_func_syntax.contains(&child.kind()) {
             if let Some(name_node) = child.child_by_field_name("name") {
                 let name = name_node.utf8_text(source_code).unwrap_or_default().to_string();
-                children.push(Some(Symbol(name, child)));
+                children.push(Some(TreeNode::Symbol(name, child)));
             }
         }
     }
