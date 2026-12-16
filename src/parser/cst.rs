@@ -7,8 +7,7 @@ use tree_sitter_java::LANGUAGE as LANG_JAVA;
 use super::utils::TreeNode;
 
 struct LangSyntax {  // contains the right names for every supported lang parser sintax
-    pub class_kinds: &'static [&'static str],
-    pub function_kinds: &'static [&'static str]
+    pub declaration_kinds: &'static [&'static str],
 }
 
 pub enum SupportedLang {
@@ -29,16 +28,13 @@ impl SupportedLang {
     fn get_language_syntax(&self) -> LangSyntax {
         match self {
             SupportedLang::Python => LangSyntax {
-                class_kinds: &["class_definition"],
-                function_kinds: &["function_definition"],
+                declaration_kinds: &["class_definition", "function_definition"],
             },
             SupportedLang::Java => LangSyntax {
-                class_kinds: &["class_declaration", "interface_declaration"],
-                function_kinds: &["method_declaration", "constructor_declaration"],
+                declaration_kinds: &["class_declaration", "interface_declaration", "enum_declaration", "method_declaration", "constructor_declaration"],
             },
             SupportedLang::Rust => LangSyntax {
-                class_kinds: &["struct_item", "enum_item", "trait_item"],
-                function_kinds: &["function_item"],
+                declaration_kinds: &["struct_item", "enum_item", "trait_item", "function_item"],
             }
         }
     }
@@ -70,12 +66,11 @@ pub fn get_cst_tree(path: &Path, lang: &SupportedLang) -> Option<(Tree, String)>
 
 pub fn get_children<'n>(node: tree_sitter::Node<'n>, lang: &SupportedLang, source_code: &[u8])-> Vec<Option<TreeNode<'n>>> {
     let mut children: Vec<Option<TreeNode>> = Vec::new();
-    let lang_class_syntax = lang.get_language_syntax().class_kinds;
-    let lang_func_syntax = lang.get_language_syntax().function_kinds;
+    let lang_declaration_syntax = lang.get_language_syntax().declaration_kinds;
     let target_node = node.child_by_field_name("body").unwrap_or(node);  // gets the body if it exists, otherwise uses the node itself
     let mut cursor = target_node.walk();
     for child in target_node.named_children(&mut cursor) {  // analyzes every child node in the body
-        if lang_class_syntax.contains(&child.kind()) || lang_func_syntax.contains(&child.kind()) {
+        if lang_declaration_syntax.contains(&child.kind()) {
             if let Some(name_node) = child.child_by_field_name("name") {
                 let name = name_node.utf8_text(source_code).unwrap_or_default().to_string();
                 children.push(Some(TreeNode::Symbol(name, child)));
