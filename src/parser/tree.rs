@@ -3,7 +3,7 @@ use std::path::{PathBuf};
 use super::cst::{get_cst_tree, get_children, SupportedLang, get_lang};
 use super::utils::{print_node, TreeNode};
 
-pub fn print_tree(root: TreeNode, no_color: bool, no_symbols: bool, pipes: &mut Vec<bool>, lang: Option<&SupportedLang>, source_code: Option<&[u8]>)-> Result<(), String> {
+pub fn print_tree(root: TreeNode, no_color: bool, no_symbols: bool, get_whole_sign: bool, pipes: &mut Vec<bool>, lang: Option<&SupportedLang>, source_code: Option<&[u8]>)-> Result<(), String> {
     // this function scans the directory and prints the tree of the entries
     let mut entries: Vec<Option<TreeNode>> = Vec::from([Some(root)]);  // creates the Vector to store entries
     loop {
@@ -24,7 +24,7 @@ pub fn print_tree(root: TreeNode, no_color: bool, no_symbols: bool, pipes: &mut 
                         if let Some((tree, source_code)) = get_cst_tree(&p, &lang) {
                             let root_node = TreeNode::Symbol(String::new(), tree.root_node());
                             pipes.push(has_next);  // adds the file level indentation before entering symbols
-                            let res = print_tree(root_node, no_color, no_symbols, pipes, Some(&lang), Some(source_code.as_bytes()));
+                            let res = print_tree(root_node, no_color, no_symbols, get_whole_sign, pipes, Some(&lang), Some(source_code.as_bytes()));
                             pipes.pop();  // restores the indentation level once the file is done
                             if res.is_err() {
                                 return Err(String::from(format!("Error while parsing the code in file {}!", p.file_name().unwrap_or_default().display(), )))
@@ -64,7 +64,7 @@ pub fn print_tree(root: TreeNode, no_color: bool, no_symbols: bool, pipes: &mut 
                         pipes.push(has_next);
                     }
                     if let Some(lang) = lang && let Some(source_code) = source_code {
-                        let children = get_children(node, &lang, source_code);  // already reversed inside get_children
+                        let children = get_children(node, &lang, source_code, get_whole_sign);  // already reversed inside get_children
                         entries.extend(children)
                     }
                 }
