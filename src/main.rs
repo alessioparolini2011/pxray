@@ -6,6 +6,7 @@ mod parser;
 use std::process;
 use clap::Parser;
 use parser::utils::TreeNode;
+use parser::tree::print_tree;
 
 fn main()-> () {
     let args = cli::Cli::parse(); // get the command
@@ -25,7 +26,7 @@ fn main()-> () {
             process::exit(1);
         }
         let mut pipes: Vec<bool> = Vec::new();
-        if let Err(err) = parser::tree::print_tree(root, args.no_colors, args.no_symbols, &mut pipes, None, None) {
+        if let Err(err) = print_tree(root, args.no_colors, args.no_symbols, args.whole_sign, &mut pipes, None, None) {
             eprintln!("{}", err.to_string());
             process::exit(1);
         }
