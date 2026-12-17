@@ -8,5 +8,7 @@ pub struct Cli {
     #[arg(short = 'S', long, help="Hides the symbol, keeping only the OS resources (like dirs and files) tree.")]
     pub no_symbols: bool,
     #[arg(short = 'C', long, help="Hides the color, keeping the tree white.")]
-    pub no_colors: bool
+    pub no_colors: bool,
+    #[arg(short = 'W', long, help="Shows the entire declaration sign of the symbol!")]
+    pub whole_sign: bool,
 }
