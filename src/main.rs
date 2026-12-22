@@ -1,12 +1,11 @@
 
 mod cli;
-
-mod parser;
+mod tree;
 
 use std::process;
 use clap::Parser;
-use parser::utils::TreeNode;
-use parser::tree::print_tree;
+use tree::utils::TreeNode;
+use tree::engine::print_tree;
 
 fn main()-> () {
     let args = cli::Cli::parse(); // get the command
