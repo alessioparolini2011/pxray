@@ -1,6 +1,6 @@
 use std::fs;
 use std::path::Path;
-use super::utils::TreeNode;
+use super::types::TreeNode;
 use super::lang::SupportedLang;
 use tree_sitter::{Parser, Tree};
 

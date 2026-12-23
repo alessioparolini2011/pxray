@@ -4,7 +4,7 @@ mod tree;
 
 use std::process;
 use clap::Parser;
-use tree::utils::TreeNode;
+use tree::types::TreeNode;
 use tree::engine::print_tree;
 
 fn main()-> () {

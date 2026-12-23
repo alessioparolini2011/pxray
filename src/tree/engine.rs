@@ -2,7 +2,7 @@ use std::path::{PathBuf};
 // using resources to manage paths
 use super::lang::{SupportedLang, get_lang};
 use super::cst::{get_cst_tree, get_children};
-use super::utils::TreeNode;
+use super::types::TreeNode;
 
 fn print_node(pipes: &str, connector: &str, content: &str) {
     println!("{}{} {}", pipes, connector, content);  // format the corret indentation and the node for the content
