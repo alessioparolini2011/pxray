@@ -1,7 +1,12 @@
 use std::path::{PathBuf};
 // using resources to manage paths
-use super::cst::{get_cst_tree, get_children, SupportedLang, get_lang};
-use super::utils::{print_node, TreeNode};
+use super::lang::{SupportedLang, get_lang};
+use super::cst::{get_cst_tree, get_children};
+use super::utils::TreeNode;
+
+fn print_node(pipes: &str, connector: &str, content: &str) {
+    println!("{}{} {}", pipes, connector, content);  // format the corret indentation and the node for the content
+}
 
 pub fn print_tree(root: TreeNode, no_color: bool, no_symbols: bool, get_whole_sign: bool, pipes: &mut Vec<bool>, lang: Option<&SupportedLang>, source_code: Option<&[u8]>)-> Result<(), String> {
     // this function scans the directory and prints the tree of the entries

@@ -36,7 +36,3 @@ impl<'n> TreeNode<'n> {
         }
     }
 }
-
-pub fn print_node(pipes: &str, connector: &str, content: &str) {
-    println!("{}{} {}", pipes, connector, content);  // format the corret indentation and the node for the content
-}
