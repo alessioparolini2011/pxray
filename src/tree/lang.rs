@@ -4,7 +4,7 @@ use tree_sitter_python::LANGUAGE as LANG_PYTHON;
 use tree_sitter_rust::LANGUAGE as LANG_RUST;
 use tree_sitter_java::LANGUAGE as LANG_JAVA;
 
-struct LangSyntax {  // contains the right names for every supported lang parser sintax
+pub struct LangSyntax {  // contains the right names for every supported lang parser sintax
     pub declaration_kinds: &'static [&'static str],
 }
 
