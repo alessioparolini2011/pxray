@@ -24,15 +24,15 @@ pub fn print_tree(root: TreeNode, no_color: bool, no_symbols: bool, get_whole_si
                 if let Some(name) = e.color_name(!no_color){  // avoids printing the empty cst root node
                     print_node(&prefix, connector, &name);
                 }
-                if !no_symbols && let TreeNode::File(p) = e {
-                    if let Some(lang) = get_lang(&p) {
-                        if let Some((tree, source_code)) = get_cst_tree(&p, &lang) {
+                if !no_symbols && let TreeNode::File(path) = &e {
+                    if let Some(lang) = get_lang(&path) {
+                        if let Some((tree, source_code)) = get_cst_tree(&path, &lang) {
                             let root_node = TreeNode::Symbol(String::new(), tree.root_node());
                             pipes.push(has_next);  // adds the file level indentation before entering symbols
                             let res = print_tree(root_node, no_color, no_symbols, get_whole_sign, pipes, Some(&lang), Some(source_code.as_bytes()));
                             pipes.pop();  // restores the indentation level once the file is done
                             if res.is_err() {
-                                return Err(String::from(format!("Error while parsing the code in file {}!", p.file_name().unwrap_or_default().display(), )))
+                                return Err(String::from(format!("Error while parsing the code in file {}!", path.file_name().unwrap_or_default().display(), )))
                             }
                         }
                     }
@@ -46,7 +46,7 @@ pub fn print_tree(root: TreeNode, no_color: bool, no_symbols: bool, get_whole_si
                         for e in subdir {
                             match e {
                                 Ok(e) => children.push(e.path()),
-                                Err(err) => return Err(format!("Error during resources reading: {}", err)),
+                                Err(_) => return Err(format!("Error during the reading of the resources in: {}", path.display())),
                             };
                         }
                         children.sort_by_key(|path| path.to_string_lossy().to_lowercase());  // it orders the resources like an IDE would do
