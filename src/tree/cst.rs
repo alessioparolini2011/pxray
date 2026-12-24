@@ -18,8 +18,8 @@ pub fn get_cst_tree(path: &Path, lang: &SupportedLang) -> Option<(Tree, String)>
     Some((tree, source_code))
 }
 
-pub fn get_children<'n>(node: tree_sitter::Node<'n>, lang: &SupportedLang, source_code: &[u8], get_whole_sign: bool)-> Vec<Option<TreeNode<'n>>> {
-    let mut children: Vec<Option<TreeNode>> = Vec::new();
+pub fn get_children<'n>(node: tree_sitter::Node<'n>, lang: &SupportedLang, source_code: &[u8], get_whole_sign: bool)-> Vec<TreeNode<'n>> {
+    let mut children: Vec<TreeNode> = Vec::new();
     let lang_declaration_syntax = lang.get_language_syntax().declaration_kinds;
     let target_node = node.child_by_field_name("body").unwrap_or(node);  // gets the body if it exists, otherwise uses the node itself
     let mut cursor = target_node.walk();
@@ -42,7 +42,7 @@ pub fn get_children<'n>(node: tree_sitter::Node<'n>, lang: &SupportedLang, sourc
                     .map(|n| n.utf8_text(source_code).unwrap_or_default().to_string())
                     .unwrap_or_default()
             };
-                children.push(Some(TreeNode::Symbol(text, child)));
+                children.push(TreeNode::Symbol(text, child));
             }
         }
     children.reverse();  // reverses the order so the stack reads them top-to-bottom

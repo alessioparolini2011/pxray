@@ -6,6 +6,12 @@ pub enum TreeNode<'n> {  // these nodes rapresent the different types of possibi
     File(PathBuf),  // a classic OS file
     Symbol(String, Node<'n>),  // a code symbol name (a class, a function, an impl...)
 }
+
+pub enum TraversalItem<'n> {
+    Node(TreeNode<'n>),
+    EndBranch,
+}
+
 impl<'n> TreeNode<'n> {
     pub fn show_name(&self) -> String {  // return the String with the effective object name
         match self {
