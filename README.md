@@ -155,6 +155,21 @@ You can use the flag `--no-symbols` (or the short version `-S`) to remove the sy
 pxray --tree [PATH] --no-symbols
 ```
 
+Use `--no-colors` (or `-C`) to disable colors in the output:
 
+```shell
+pxray --tree [PATH] --no-colors
+```
 
+By default, the tree shows only the names of code symbols. Use `--whole-sign` (or `-W`) to show each symbol's full declaration instead:
+
+```shell
+pxray --tree [PATH] --whole-sign
+```
+
+For declarations with a body, the body itself is not included. You can combine these flags as needed:
+
+```shell
+pxray --tree [PATH] --no-colors --whole-sign
+```
 
