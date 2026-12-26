@@ -1,85 +1,37 @@
-use std::path::{PathBuf};
-// using resources to manage paths
-use super::lang::{SupportedLang, get_lang};
-use super::cst::{get_cst_tree, get_children};
+use std::path::{PathBuf}; // using resources to manage paths
+use std::io::{self, Write}; //
 use super::types::{TraversalItem, TreeNode};
 
-fn print_node(pipes: &str, connector: &str, content: &str) {
-    println!("{}{} {}", pipes, connector, content);  // format the corret indentation and the node for the content
+fn print_node(writer: &mut impl Write, pipes: &str, connector: &str, content: &str) -> io::Result<()> {
+    writeln!(writer, "{}{} {}", pipes, connector, content)
 }
 
-pub fn print_tree(root: TreeNode, no_color: bool, no_symbols: bool, get_whole_sign: bool, pipes: &mut Vec<bool>, lang: Option<&SupportedLang>, source_code: Option<&[u8]>)-> Result<(), String> {
-    // this function scans the directory and prints the tree of the entries
-    let mut entries = vec![TraversalItem::Node(root)];  // creates the Vector to store entries
+
+pub fn show_tree(root: TreeNode, writer: &mut impl Write, no_color: bool, no_symbols: bool, get_whole_sign: bool)->Result<(), String> {
+    let mut entries: Vec<TraversalItem> = vec![TraversalItem::Node(root)];  // creates the vec to store the entries
+    let mut pipes: Vec<bool> = vec![];  // this vec manage the indentation (the number of the elements means the indentation, t/f if there's a vertical pipe "│" or not
     loop {
         let element = match entries.pop() {
-            Some(entry) => entry,
-            None => break,  // if the vector is empty, the directory is finished
+            Some(entry) => entry,  // if there's an element, the loop continues
+            None => break,  // else, if there are no elements, the function ends
         };
         match element {
             TraversalItem::Node(e) => {
-                let prefix: String = pipes.iter().map(|&has_pipe| if has_pipe {"│   "} else {"    "}).collect();  // build a prefix depending on which level it reached
-                let has_next: bool = matches!(entries.last(), Some(TraversalItem::Node(_)));  // checks if this entry is the last of his directory
-                let connector: &str = if has_next {"├─"} else {"└─"};  // and depending on that decide what char to use
-                if let Some(name) = e.color_name(!no_color){  // avoids printing the empty cst root node
-                    print_node(&prefix, connector, &name);
-                }
-                if !no_symbols && let TreeNode::File(path) = &e {
-                    if let Some(lang) = get_lang(path) {
-                        if let Some((tree, source_code)) = get_cst_tree(path, &lang) {
-                            let root_node = TreeNode::Symbol(String::new(), tree.root_node());
-                            pipes.push(has_next);  // adds the file level indentation before entering symbols
-                            let res = print_tree(root_node, no_color, no_symbols, get_whole_sign, pipes, Some(&lang), Some(source_code.as_bytes()));
-                            pipes.pop();  // restores the indentation level once the file is done
-                            if res.is_err() {
-                                return Err(String::from(format!("Error while parsing the code in file {}!", path.file_name().unwrap_or_default().display(), )))
-                            }
-                        }
-                    }
-                    continue
-                }
-                if let TreeNode::Directory(path) = &e {
-                    entries.push(TraversalItem::EndBranch);
-                    pipes.push(has_next);  // this is necessary to print the line to connecting entries in previous levels
-                    if let Ok(subdir) = path.read_dir() {
-                        let mut children: Vec<PathBuf> = Vec::new();
-                        for e in subdir {
-                            match e {
-                                Ok(e) => children.push(e.path()),
-                                Err(_) => return Err(format!("Error during the reading of the resources in: {}", path.display())),
-                            };
-                        }
-                        children.sort_by_key(|path| path.to_string_lossy().to_lowercase());  // it orders the resources like an IDE would do
-                        children.reverse();  // this is necessary because the algorithm read the list starting backwards
-                        for e in children {
-                            let node = if e.is_dir() {
-                                TreeNode::Directory(e)
-                            } else if e.is_file() {
-                                TreeNode::File(e)
-                            } else {
-                                continue;
-                            };
-                            entries.push(TraversalItem::Node(node));
-                        }
+                let indentation: &str = pipes.iter().map(|&has_pipe| if has_pipe {"│   "} else {"    "}).collect();  // walks the pipes vec to create the correct indentation String to print before the element
+                let has_next: bool = matches!(entries.last(), Some(TraversalItem::Node(_)));  // checks if it's the last element of the directory
+                let connector: &str = if has_next {"├─"} else {"└─"};  // basing on has_next, chooses the right connector
+                if let Some(name) = e.color_name(!no_color) {
+                    if let Err(_) = print_node(writer, indentation, connector, &name) {
+                        return Err("The printing process has been interrupted!".to_string())  // if the stdout is interrupted, it returns his own error
                     }
                 }
-                if let TreeNode::Symbol(_, node) = e {
-                    if !e.show_name().is_empty() {  // pushes indentation only for real symbols, not the file root
-                        entries.push(TraversalItem::EndBranch);
-                        pipes.push(has_next);
-                    }
-                    if let Some(lang) = lang && let Some(source_code) = source_code {
-                        let children = get_children(node, &lang, source_code, get_whole_sign);  // already reversed inside get_children
-                        entries.extend(children.into_iter().map(TraversalItem::Node))
-                    }
-                }
-                continue
+
             },
             TraversalItem::EndBranch => {
                 pipes.pop();
-                continue;
-            },
-        };
+                continue;  // if directory is ended, it removes an indentation level
+            }
+        }
     }
     Ok(())
 }
