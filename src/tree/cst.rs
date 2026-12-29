@@ -18,7 +18,7 @@ pub fn get_cst_tree(path: &Path, lang: &SupportedLang) -> Option<(Tree, String)>
     Some((tree, source_code))
 }
 
-pub fn get_children<'n>(node: tree_sitter::Node<'n>, _lang: &SupportedLang, _source_code: &[u8]) -> Vec<TreeNode<'n>> {
+pub fn get_children(node: tree_sitter::Node) -> Vec<TreeNode> {
     let mut children: Vec<TreeNode> = Vec::new();
     let mut cursor = node.walk();
     for child in node.named_children(&mut cursor) {
