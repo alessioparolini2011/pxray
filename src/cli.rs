@@ -9,6 +9,4 @@ pub struct Cli {
     pub no_symbols: bool,
     #[arg(short = 'C', long, help="Hides the color, keeping the tree white.")]
     pub no_colors: bool,
-    #[arg(short = 'W', long, help="Shows the entire declaration sign of the symbol!")]
-    pub whole_sign: bool,
 }
