@@ -14,4 +14,3 @@ targets = [ # target platforms to build executables for
 installers = ["homebrew"] # enable only the homebrew installer
 tap = "alessioparolini2011/homebrew-tap" # replace with your exact homebrew tap repository
 publish-jobs = ["homebrew"] # enable automatic publishing to the homebrew tap
-allow-dirty = ["ci"] # ignore manual edits made to the generated workflow file
