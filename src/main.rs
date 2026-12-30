@@ -4,8 +4,9 @@ mod tree;
 
 use std::process;
 use clap::Parser;
+use std::io;
 use tree::types::TreeNode;
-use tree::engine::print_tree;
+use tree::engine::show_tree;
 
 fn main()-> () {
     let args = cli::Cli::parse(); // get the command
@@ -24,8 +25,9 @@ fn main()-> () {
             eprintln!("Error with the given path! It neither a dir nor a file!");
             process::exit(1);
         }
-        let mut pipes: Vec<bool> = Vec::new();
-        if let Err(err) = print_tree(root, args.no_colors, args.no_symbols, args.whole_sign, &mut pipes, None, None) {
+        let stdout = io::stdout();
+        let mut writer = stdout.lock();
+        if let Err(err) = show_tree(root, &mut writer, args.no_colors, args.no_symbols) {
             eprintln!("{}", err.to_string());
             process::exit(1);
         }

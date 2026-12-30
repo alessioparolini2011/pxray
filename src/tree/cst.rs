@@ -18,33 +18,12 @@ pub fn get_cst_tree(path: &Path, lang: &SupportedLang) -> Option<(Tree, String)>
     Some((tree, source_code))
 }
 
-pub fn get_children<'n>(node: tree_sitter::Node<'n>, lang: &SupportedLang, source_code: &[u8], get_whole_sign: bool)-> Vec<TreeNode<'n>> {
+pub fn get_children(node: tree_sitter::Node) -> Vec<TreeNode> {
     let mut children: Vec<TreeNode> = Vec::new();
-    let lang_declaration_syntax = lang.get_language_syntax().declaration_kinds;
-    let target_node = node.child_by_field_name("body").unwrap_or(node);  // gets the body if it exists, otherwise uses the node itself
-    let mut cursor = target_node.walk();
-    for child in target_node.named_children(&mut cursor) {  // analyzes every child node in the body
-        if lang_declaration_syntax.contains(&child.kind()) {
-            let text = if get_whole_sign {
-                if let Some(body) = child.child_by_field_name("body") {
-                    let start = child.start_byte();
-                    let end = body.start_byte();
-                    std::str::from_utf8(&source_code[start..end])
-                        .unwrap_or_default()
-                        .trim_end()
-                        .to_string()
-                } else {
-                    child.utf8_text(source_code).unwrap_or_default().to_string()
-                }
-            } else {
-                child
-                    .child_by_field_name("name")
-                    .map(|n| n.utf8_text(source_code).unwrap_or_default().to_string())
-                    .unwrap_or_default()
-            };
-                children.push(TreeNode::Symbol(text, child));
-            }
-        }
-    children.reverse();  // reverses the order so the stack reads them top-to-bottom
+    let mut cursor = node.walk();
+    for child in node.named_children(&mut cursor) {
+        children.push(TreeNode::Symbol(child));
+    }
+    children.reverse(); // reverses the order so the stack reads them top-to-bottom
     children
 }

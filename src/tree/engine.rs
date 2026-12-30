@@ -1,85 +1,115 @@
-use std::path::{PathBuf};
-// using resources to manage paths
-use super::lang::{SupportedLang, get_lang};
-use super::cst::{get_cst_tree, get_children};
+use std::io::{self, Write};
+use std::path::PathBuf;
+use super::cst::{get_children, get_cst_tree};
+use super::lang::{get_lang, SupportedLang};
 use super::types::{TraversalItem, TreeNode};
+use tree_sitter::Node;
 
-fn print_node(pipes: &str, connector: &str, content: &str) {
-    println!("{}{} {}", pipes, connector, content);  // format the corret indentation and the node for the content
+fn print_node(writer: &mut impl Write, pipes: &[bool], has_next: bool, content: &str) -> io::Result<()> {
+    let indentation: String = pipes.iter().map(|&has_pipe| if has_pipe { "│   " } else { "    " }).collect();
+    let connector = if has_next { "├─" } else { "└─" };
+    writeln!(writer, "{}{} {}", indentation, connector, content)
 }
 
-pub fn print_tree(root: TreeNode, no_color: bool, no_symbols: bool, get_whole_sign: bool, pipes: &mut Vec<bool>, lang: Option<&SupportedLang>, source_code: Option<&[u8]>)-> Result<(), String> {
-    // this function scans the directory and prints the tree of the entries
-    let mut entries = vec![TraversalItem::Node(root)];  // creates the Vector to store entries
+fn show_symbols(root_node: Node, writer: &mut impl Write, no_color: bool, lang: &SupportedLang, source_code: &[u8], pipes: &mut Vec<bool>) -> Result<(), String> {
+    let declaration_kinds = lang.get_language_syntax().declaration_kinds;
+    let mut entries: Vec<TraversalItem> = get_children(root_node).into_iter().map(TraversalItem::Node).collect();
     loop {
         let element = match entries.pop() {
             Some(entry) => entry,
-            None => break,  // if the vector is empty, the directory is finished
+            None => break,
+        };
+        match element {
+            TraversalItem::Node(symbol) => {
+                let has_next = matches!(entries.last(), Some(TraversalItem::Node(_)));
+                let is_declaration = match &symbol {
+                    TreeNode::Symbol(node) => declaration_kinds.contains(&node.kind()),
+                    _ => false,
+                };
+                let label = if is_declaration { symbol.color_name(!no_color, source_code) } else { None };
+                if let Some(name) = label.as_ref() {
+                    if print_node(writer, pipes, has_next, name).is_err() {
+                        return Err("The printing process has been interrupted!".to_string());
+                    }
+                    entries.push(TraversalItem::EndBranch); // popped after this node's pending children
+                    pipes.push(has_next);
+                }
+                if let TreeNode::Symbol(node) = symbol {
+                    entries.extend(get_children(node).into_iter().map(TraversalItem::Node)); // traverse even when this node is only a grammar wrapper
+                }
+            }
+            TraversalItem::EndBranch => {
+                pipes.pop();
+            }
+        }
+    }
+    Ok(())
+}
+
+pub fn show_tree(root: TreeNode, writer: &mut impl Write, no_color: bool, no_symbols: bool) -> Result<(), String> {
+    let mut entries: Vec<TraversalItem> = vec![TraversalItem::Node(root)];
+    let mut pipes: Vec<bool> = Vec::new();
+
+    loop {
+        let element = match entries.pop() {
+            Some(entry) => entry,
+            None => break,
         };
         match element {
             TraversalItem::Node(e) => {
-                let prefix: String = pipes.iter().map(|&has_pipe| if has_pipe {"│   "} else {"    "}).collect();  // build a prefix depending on which level it reached
-                let has_next: bool = matches!(entries.last(), Some(TraversalItem::Node(_)));  // checks if this entry is the last of his directory
-                let connector: &str = if has_next {"├─"} else {"└─"};  // and depending on that decide what char to use
-                if let Some(name) = e.color_name(!no_color){  // avoids printing the empty cst root node
-                    print_node(&prefix, connector, &name);
+                let has_next = matches!(entries.last(), Some(TraversalItem::Node(_)));
+                if let Some(name) = e.color_name(!no_color, &[]) {
+                    if print_node(writer, &pipes, has_next, &name).is_err() {
+                        return Err("The printing process has been interrupted!".to_string());
+                    }
                 }
-                if !no_symbols && let TreeNode::File(path) = &e {
-                    if let Some(lang) = get_lang(path) {
-                        if let Some((tree, source_code)) = get_cst_tree(path, &lang) {
-                            let root_node = TreeNode::Symbol(String::new(), tree.root_node());
-                            pipes.push(has_next);  // adds the file level indentation before entering symbols
-                            let res = print_tree(root_node, no_color, no_symbols, get_whole_sign, pipes, Some(&lang), Some(source_code.as_bytes()));
-                            pipes.pop();  // restores the indentation level once the file is done
-                            if res.is_err() {
-                                return Err(String::from(format!("Error while parsing the code in file {}!", path.file_name().unwrap_or_default().display(), )))
+
+                match e {
+                    TreeNode::File(path) => {
+                        if !no_symbols {
+                            if let Some(lang) = get_lang(&path) {
+                                if let Some((tree, source_code)) = get_cst_tree(&path, &lang) {
+                                    pipes.push(has_next);
+                                    let result = show_symbols(tree.root_node(), writer, no_color, &lang, source_code.as_bytes(), &mut pipes); // tree and source stay alive during symbol traversal
+                                    pipes.pop();
+                                    result?;
+                                }
                             }
                         }
                     }
-                    continue
-                }
-                if let TreeNode::Directory(path) = &e {
-                    entries.push(TraversalItem::EndBranch);
-                    pipes.push(has_next);  // this is necessary to print the line to connecting entries in previous levels
-                    if let Ok(subdir) = path.read_dir() {
-                        let mut children: Vec<PathBuf> = Vec::new();
-                        for e in subdir {
-                            match e {
-                                Ok(e) => children.push(e.path()),
-                                Err(_) => return Err(format!("Error during the reading of the resources in: {}", path.display())),
-                            };
-                        }
-                        children.sort_by_key(|path| path.to_string_lossy().to_lowercase());  // it orders the resources like an IDE would do
-                        children.reverse();  // this is necessary because the algorithm read the list starting backwards
-                        for e in children {
-                            let node = if e.is_dir() {
-                                TreeNode::Directory(e)
-                            } else if e.is_file() {
-                                TreeNode::File(e)
-                            } else {
-                                continue;
-                            };
-                            entries.push(TraversalItem::Node(node));
-                        }
-                    }
-                }
-                if let TreeNode::Symbol(_, node) = e {
-                    if !e.show_name().is_empty() {  // pushes indentation only for real symbols, not the file root
+                    TreeNode::Directory(path) => {
                         entries.push(TraversalItem::EndBranch);
                         pipes.push(has_next);
+                        if let Ok(subdir) = path.read_dir() {
+                            let mut children: Vec<PathBuf> = Vec::new();
+                            for entry in subdir {
+                                match entry {
+                                    Ok(entry) => children.push(entry.path()),
+                                    Err(err) => return Err(format!("Error during resources reading: {}", err)),
+                                }
+                            }
+                            children.sort_by_key(|path| path.to_string_lossy().to_lowercase());
+                            children.reverse();
+                            for child in children {
+                                let node = if child.is_dir() {
+                                    TreeNode::Directory(child)
+                                } else if child.is_file() {
+                                    TreeNode::File(child)
+                                } else {
+                                    continue;
+                                };
+                                entries.push(TraversalItem::Node(node));
+                            }
+                        }
                     }
-                    if let Some(lang) = lang && let Some(source_code) = source_code {
-                        let children = get_children(node, &lang, source_code, get_whole_sign);  // already reversed inside get_children
-                        entries.extend(children.into_iter().map(TraversalItem::Node))
-                    }
+                    TreeNode::Symbol(_) => {}
                 }
-                continue
-            },
+            }
             TraversalItem::EndBranch => {
                 pipes.pop();
-                continue;
-            },
-        };
+            }
+        }
     }
+
     Ok(())
 }
