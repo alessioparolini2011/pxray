@@ -17,8 +17,8 @@ impl<'n> TreeNode<'n> {
         match self {
             TreeNode::Directory(p) | TreeNode::File(p) => p.file_name().unwrap_or_default().to_string_lossy().to_string(),
             TreeNode::Symbol(node) => {
-                let end_byte = node.child_by_field_name("name").map(|name| name.end_byte()).unwrap_or_else(|| node.end_byte());
-                source_code.get(node.start_byte()..end_byte).and_then(|text| std::str::from_utf8(text).ok()).map(str::to_string).unwrap_or_else(|| node.utf8_text(source_code).unwrap_or_default().to_string())
+                let end_byte = node.child_by_field_name("name").map(|name| name.end_byte()).or_else(|| node.child_by_field_name("body").map(|body| body.start_byte())).unwrap_or_else(|| node.end_byte());
+                source_code.get(node.start_byte()..end_byte).and_then(|text| std::str::from_utf8(text).ok()).map(|text| text.trim_end().to_string()).unwrap_or_else(|| node.utf8_text(source_code).unwrap_or_default().trim_end().to_string())
             }
         }
     }
