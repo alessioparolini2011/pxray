@@ -1,19 +1,17 @@
 [workspace]
-members = ["cargo:."]
+members = ["cargo:."] # include the root crate in the workspace
 
-# Config for 'dist'
 [dist]
-# The preferred dist version to use in CI (Cargo.toml SemVer syntax)
-cargo-dist-version = "0.34.0"
-# CI backends to support
-ci = "github"
-# The installers to generate for each app
-installers = ["shell", "powershell", "homebrew"]
-# A GitHub repo to push Homebrew formulas to
-tap = "alessioparolini2011/homebrew-tap"
-# Target platforms to build apps for (Rust target-triple syntax)
-targets = ["aarch64-apple-darwin", "aarch64-unknown-linux-gnu", "x86_64-apple-darwin", "x86_64-unknown-linux-gnu", "x86_64-pc-windows-msvc"]
-# Path that installers should place binaries in
-install-path = "CARGO_HOME"
-# Whether to install an updater program
-install-updater = false
+cargo-dist-version = "0.34.0" # pin the cargo-dist version used in CI
+ci = "github" # use GitHub Actions as the CI backend
+targets = [ # target platforms to build executables for
+    "aarch64-apple-darwin", # macOS Apple Silicon
+    "aarch64-unknown-linux-gnu", # Linux ARM64
+    "x86_64-apple-darwin", # macOS Intel
+    "x86_64-unknown-linux-gnu", # Linux x64
+    "x86_64-pc-windows-msvc", # Windows x64
+]
+installers = ["homebrew"] # enable only the homebrew installer
+tap = "alessioparolini2011/homebrew-tap" # replace with your exact homebrew tap repository
+publish-jobs = ["homebrew"] # enable automatic publishing to the homebrew tap
+allow-dirty = ["ci"] # ignore manual edits made to the generated workflow file
