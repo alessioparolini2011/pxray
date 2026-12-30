@@ -11,6 +11,5 @@ targets = [ # target platforms to build executables for
     "x86_64-unknown-linux-gnu", # Linux x64
     "x86_64-pc-windows-msvc", # Windows x64
 ]
-installers = ["homebrew"] # enable only the homebrew installer
 tap = "alessioparolini2011/homebrew-tap" # replace with your exact homebrew tap repository
 publish-jobs = ["homebrew"] # enable automatic publishing to the homebrew tap
