@@ -8,7 +8,7 @@ cargo-dist-version = "0.34.0"
 # CI backends to support
 ci = "github"
 # The installers to generate for each app
-installers = ["shell", "powershell", "homebrew", "scoop"]
+installers = ["shell", "powershell", "homebrew"]
 # A GitHub repo to push Homebrew formulas to
 tap = "alessioparolini2011/homebrew-tap"
 # Target platforms to build apps for (Rust target-triple syntax)
