@@ -32,7 +32,7 @@ impl SupportedLang {
                 declaration_kinds: &["class_declaration", "interface_declaration", "enum_declaration", "method_declaration", "constructor_declaration"],
             },
             SupportedLang::Rust => LangSyntax {
-                declaration_kinds: &["struct_item", "enum_item", "trait_item", "function_item", "impl_item"],
+                declaration_kinds: &["struct_item", "enum_item", "trait_item", "function_item", "impl_item", "declaration_list"],
             }
         }
     }
