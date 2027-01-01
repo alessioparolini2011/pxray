@@ -17,10 +17,10 @@
 </p>
 
 <p align="center">
-  A lightning-fast CLI tool built in <strong>Rust</strong> to map code projects, using instruments as trees or imports map to visualize and understand your codebase better!
+  A lightning-fast CLI tool built in <strong>Rust</strong> to map code projects, to visualize and understand your codebase better!
 </p>
 
->**The story behind the name:** **pxray** merges **"X-ray"**—representing a tool that pierces beneath the surface to deeply inspect a codebase—with **"p"** standing for **project**!
+> **The story behind the name:** **pxray** merges **"X-ray"**—representing a tool that pierces beneath the surface to deeply inspect a codebase—with **"p"** standing for **project**!
 
 ## The spark behind the project
 
@@ -165,6 +165,17 @@ Use `--no-colors` (or `-C`) to disable colors in the output:
 ```shell
 pxray --tree [PATH] --no-colors
 ```
+## Credits
 
+**pxray** wouldn't be possible without **the amazing Rust ecosystem and the open-source crates that power it**. A huge thank you to the maintainers and contributors of:
+
+- [**clap**](https://crates.io/crates/clap) — for making command-line argument parsing clean and effortless.
+- [**tree-sitter**](https://crates.io/crates/tree-sitter) — for the fast and reliable incremental parsing engine at the core of the project.
+- [**tree-sitter-java**](https://crates.io/crates/tree-sitter-java), [**tree-sitter-rust**](https://crates.io/crates/tree-sitter-rust) and [**tree-sitter-java**](https://crates.io/crates/tree-sitter-java) to provide an easy way to deal with these languages grammar and structure.
+- [**colored**](https://crates.io/crates/colored) — for bringing clarity and readable colors to the terminal output.
+
+## About me
+
+**I'm Alessio Parolini, a young developer based in Verona, Italy**. Want to connect? See my [website](https://my-code-portfolio-ten.vercel.app/) or my GitHub [profile](https://github.com/alessioparolini2011)!
 
 
