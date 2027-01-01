@@ -173,9 +173,3 @@ pxray --tree [PATH] --no-colors
 - [**tree-sitter**](https://crates.io/crates/tree-sitter) — for the fast and reliable incremental parsing engine at the core of the project.
 - [**tree-sitter-java**](https://crates.io/crates/tree-sitter-java), [**tree-sitter-rust**](https://crates.io/crates/tree-sitter-rust) and [**tree-sitter-java**](https://crates.io/crates/tree-sitter-java) to provide an easy way to deal with these languages grammar and structure.
 - [**colored**](https://crates.io/crates/colored) — for bringing clarity and readable colors to the terminal output.
-
-## About me
-
-**I'm Alessio Parolini, a young developer based in Verona, Italy**. Want to connect? See my [website](https://my-code-portfolio-ten.vercel.app/) or my GitHub [profile](https://github.com/alessioparolini2011)!
-
-
