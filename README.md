@@ -6,9 +6,14 @@
 </p>
 
 <p align="center">
-    <img alt="Rust Edition 2024" src="https://shields.io/badge/Rust-2024-B7410E?style=for-the-badge&logo=rust&logoColor=white">
-    <img alt="Beta Status" src="https://shields.io/badge/Status-Pre--release-blue?style=for-the-badge">
-    <img alt="Clap" src="https://shields.io/badge/Clap-4.6.10-green?style=for-the-badge">
+    <img alt="Rust Edition 2024" src="https://shields.io/badge/Rust-2024-B7410E?style=flat-square&logo=rust&logoColor=white">
+    <img alt="Beta Status" src="https://shields.io/badge/Status-Pre--release-blue?style=flat-square">
+    <img alt="Clap" src="https://shields.io/badge/Clap-4.6.10-8c2973?style=flat-square">
+    <img alt="Tree-sitter" src="https://shields.io/badge/Tree--sitter-0.27.3-409431?style=flat-square">
+    <img alt="Tree-sitter Rust" src="https://img.shields.io/badge/Tree--sitter%20Rust-0.24.2-2E8B57?style=flat-square">
+    <img alt="Tree-sitter Python" src="https://img.shields.io/badge/Tree--sitter%20Python-0.25.0-3776AB?style=flat-square">
+    <img alt="Tree-sitter Java" src="https://img.shields.io/badge/Tree--sitter%20Java-0.23.5-D97706?style=flat-square">
+    <img alt="Colored" src="https://img.shields.io/badge/Colored-3-8B5CF6?style=flat-square">
 </p>
 
 <p align="center">
@@ -140,7 +145,7 @@ pxray --help
 ### <span style="color: #249124;">tree</span>
 
 Generates an ASCII tree of the directory like this: <br>
-<img src="./assets/tree-example.png" width="300" alt="pxray tree example" />
+![pxray tree example](https://raw.githubusercontent.com/alessioparolini2011/pxray/HEAD/assets/tree-example.png)
 
 **Usage**
 
@@ -160,4 +165,6 @@ Use `--no-colors` (or `-C`) to disable colors in the output:
 ```shell
 pxray --tree [PATH] --no-colors
 ```
+
+
 
