@@ -5,7 +5,7 @@ use std::path::PathBuf;
 pub struct Cli {
     #[arg(short = 't', long, num_args = 0..=1, default_missing_value = ".", value_name = "PATH", help="Shows the tree of the path given as his argument.")]
     pub tree: Option<PathBuf>,
-    #[arg(short = 'S', long, help="Hides the symbol, keeping only the OS resources (like dirs and files) tree.")]
+    #[arg(short = 'S', long, help="Hides the symbol, keeping only entires (file and directories)")]
     pub no_symbols: bool,
     #[arg(short = 'C', long, help="Hides the color, keeping the tree white.")]
     pub no_colors: bool,
